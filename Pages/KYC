@@ -1,0 +1,232 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { useRole } from '@/components/ui/RoleContext';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { 
+  ChevronLeft, 
+  CreditCard, 
+  Car, 
+  User, 
+  Upload, 
+  Camera, 
+  Check, 
+  Loader2,
+  ChevronRight 
+} from 'lucide-react';
+import SafetyTip from '@/components/common/SafetyTip';
+
+const LOGO_URL = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/694c47002736f880f3590914/a3398083d_566666040_1190573572984896_9127363878249121539_n.jpg';
+
+const steps = [
+  {
+    id: 'nid',
+    icon: CreditCard,
+    title_en: 'NID Card',
+    title_bn: 'NID কার্ড',
+    desc_en: 'Upload front and back of your National ID',
+    desc_bn: 'আপনার জাতীয় পরিচয়পত্রের সামনে ও পিছনের ছবি আপলোড করুন',
+  },
+  {
+    id: 'license',
+    icon: Car,
+    title_en: 'Driving License',
+    title_bn: 'ড্রাইভিং লাইসেন্স',
+    desc_en: 'Upload your valid driving license',
+    desc_bn: 'আপনার বৈধ ড্রাইভিং লাইসেন্স আপলোড করুন',
+  },
+  {
+    id: 'selfie',
+    icon: User,
+    title_en: 'Selfie Verification',
+    title_bn: 'সেলফি যাচাই',
+    desc_en: 'Take a clear selfie for identity match',
+    desc_bn: 'পরিচয় মিলানোর জন্য একটি পরিষ্কার সেলফি তুলুন',
+  },
+];
+
+export default function KYC() {
+  const navigate = useNavigate();
+  const { language, t } = useLanguage();
+  const { role } = useRole();
+  const [currentStep, setCurrentStep] = useState(0);
+  const [uploads, setUploads] = useState({
+    nid: null,
+    license: null,
+    selfie: null,
+  });
+  const [loading, setLoading] = useState(false);
+
+  const handleUpload = (stepId) => {
+    // Simulate file upload
+    setUploads(prev => ({ ...prev, [stepId]: 'uploaded' }));
+  };
+
+  const handleSubmit = async () => {
+    setLoading(true);
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    setLoading(false);
+    navigate(createPageUrl('VerificationStatus'));
+  };
+
+  const allUploaded = uploads.nid && uploads.license && uploads.selfie;
+  const step = steps[currentStep];
+  const Icon = step.icon;
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Header */}
+      <div className="flex items-center gap-4 px-4 pt-6 pb-4">
+        <button
+          onClick={() => navigate(-1)}
+          className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center"
+        >
+          <ChevronLeft className="w-5 h-5 text-gray-600" />
+        </button>
+        <button onClick={() => navigate(createPageUrl('RenterMap'))}>
+          <img src={LOGO_URL} alt="MotoRent" className="h-8 w-8 object-contain" />
+        </button>
+      </div>
+
+      {/* Progress */}
+      <div className="px-6 mb-6">
+        <div className="flex items-center gap-2">
+          {steps.map((s, i) => (
+            <React.Fragment key={s.id}>
+              <div 
+                className={`flex-1 h-1.5 rounded-full transition-colors ${
+                  uploads[s.id] ? 'bg-[#297B87]' : i === currentStep ? 'bg-[#ED6140]' : 'bg-gray-200'
+                }`}
+              />
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 flex flex-col px-6">
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-gray-900 mb-2 font-nunito">
+            {t('kyc_title')}
+          </h1>
+          <p className="text-gray-500">
+            {t('kyc_subtitle')}
+          </p>
+        </div>
+
+        {/* Step Cards */}
+        <div className="space-y-3 mb-6">
+          {steps.map((s, index) => {
+            const StepIcon = s.icon;
+            const isCompleted = !!uploads[s.id];
+            const isActive = index === currentStep;
+
+            return (
+              <motion.button
+                key={s.id}
+                onClick={() => setCurrentStep(index)}
+                className={`w-full p-4 rounded-2xl border-2 transition-all text-left ${
+                  isCompleted 
+                    ? 'border-[#297B87] bg-teal-50'
+                    : isActive 
+                      ? 'border-[#ED6140] bg-orange-50'
+                      : 'border-gray-100 bg-white'
+                }`}
+                whileTap={{ scale: 0.98 }}
+              >
+                <div className="flex items-center gap-4">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+                    isCompleted 
+                      ? 'bg-[#297B87]'
+                      : isActive 
+                        ? 'bg-[#ED6140]/10'
+                        : 'bg-gray-100'
+                  }`}>
+                    {isCompleted ? (
+                      <Check className="w-6 h-6 text-white" />
+                    ) : (
+                      <StepIcon className={`w-6 h-6 ${isActive ? 'text-[#ED6140]' : 'text-gray-400'}`} />
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className={`font-semibold ${isCompleted ? 'text-[#297B87]' : 'text-gray-900'}`}>
+                      {language === 'bn' ? s.title_bn : s.title_en}
+                    </h3>
+                    <p className="text-sm text-gray-500">
+                      {language === 'bn' ? s.desc_bn : s.desc_en}
+                    </p>
+                  </div>
+                  {isCompleted && (
+                    <span className="text-xs font-medium text-[#297B87] bg-[#297B87]/10 px-2 py-1 rounded-full">
+                      Done
+                    </span>
+                  )}
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* Upload Section */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentStep}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="flex-1"
+          >
+            {!uploads[step.id] && (
+              <div className="border-2 border-dashed border-gray-200 rounded-2xl p-8 flex flex-col items-center justify-center">
+                <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-4">
+                  <Icon className="w-8 h-8 text-gray-400" />
+                </div>
+                <p className="text-gray-500 text-sm mb-4 text-center">
+                  {language === 'bn' ? step.desc_bn : step.desc_en}
+                </p>
+                <div className="flex gap-3">
+                  <Button
+                    onClick={() => handleUpload(step.id)}
+                    variant="outline"
+                    className="rounded-xl"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    {t('upload')}
+                  </Button>
+                  <Button
+                    onClick={() => handleUpload(step.id)}
+                    className="rounded-xl bg-[#ED6140] hover:bg-[#d55638]"
+                  >
+                    <Camera className="w-4 h-4 mr-2" />
+                    {t('take_photo')}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Footer */}
+        <div className="mt-auto pb-8">
+          <SafetyTip className="mb-4" />
+          <Button
+            onClick={handleSubmit}
+            disabled={!allUploaded || loading}
+            className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl text-base font-semibold disabled:opacity-50"
+          >
+            {loading ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <>
+                {t('submit')}
+                <ChevronRight className="w-5 h-5 ml-2" />
+              </>
+            )}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

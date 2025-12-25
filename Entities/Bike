@@ -1,0 +1,148 @@
+{
+  "name": "Bike",
+  "type": "object",
+  "properties": {
+    "model": {
+      "type": "string",
+      "description": "Motorcycle model name"
+    },
+    "brand": {
+      "type": "string",
+      "description": "Manufacturer brand"
+    },
+    "year": {
+      "type": "number",
+      "description": "Manufacturing year"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "commuter",
+        "scooter",
+        "sport",
+        "cruiser"
+      ],
+      "description": "Type of motorcycle"
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of image URLs"
+    },
+    "price_per_hour": {
+      "type": "number",
+      "description": "Rental price per hour in BDT"
+    },
+    "price_per_day": {
+      "type": "number",
+      "description": "Rental price per day in BDT"
+    },
+    "price_per_week": {
+      "type": "number",
+      "description": "Rental price per week in BDT"
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "area": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        }
+      }
+    },
+    "pickup_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "allow_meet_owner": {
+      "type": "boolean",
+      "default": true
+    },
+    "owner_id": {
+      "type": "string",
+      "description": "Owner user ID"
+    },
+    "owner_name": {
+      "type": "string"
+    },
+    "owner_rating": {
+      "type": "number"
+    },
+    "owner_response_time": {
+      "type": "string"
+    },
+    "rating": {
+      "type": "number",
+      "description": "Average rating"
+    },
+    "total_reviews": {
+      "type": "number"
+    },
+    "total_rides": {
+      "type": "number"
+    },
+    "is_available": {
+      "type": "boolean",
+      "default": true
+    },
+    "is_verified": {
+      "type": "boolean",
+      "default": false
+    },
+    "has_promo": {
+      "type": "boolean",
+      "default": false
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "engine_cc": {
+      "type": "number"
+    },
+    "fuel_type": {
+      "type": "string",
+      "enum": [
+        "petrol",
+        "electric"
+      ]
+    },
+    "mileage": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "model",
+    "brand",
+    "price_per_hour",
+    "owner_id"
+  ]
+}

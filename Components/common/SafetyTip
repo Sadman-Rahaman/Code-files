@@ -1,0 +1,53 @@
+import React, { useState, useEffect } from 'react';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { Shield, AlertTriangle } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const safetyTips = [
+  { key: 'helmet_reminder', icon: '🪖' },
+  { key: 'speed_limit', icon: '🚦' },
+  { key: 'follow_signals', icon: '🚥' },
+  { key: 'no_phone', icon: '📵' },
+];
+
+export default function SafetyTip({ className = '' }) {
+  const { t } = useLanguage();
+  const [currentTip, setCurrentTip] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTip((prev) => (prev + 1) % safetyTips.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const tip = safetyTips[currentTip];
+
+  return (
+    <motion.div 
+      className={`bg-gradient-to-r from-teal-50 to-teal-100/50 rounded-2xl p-4 ${className}`}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+    >
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-[#297B87]/10 flex items-center justify-center">
+          <Shield className="w-5 h-5 text-[#297B87]" />
+        </div>
+        <div className="flex-1">
+          <p className="text-xs font-medium text-[#297B87] mb-0.5">{t('safety_tip')}</p>
+          <AnimatePresence mode="wait">
+            <motion.p 
+              key={currentTip}
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -5 }}
+              className="text-sm text-gray-700"
+            >
+              {tip.icon} {t(tip.key)}
+            </motion.p>
+          </AnimatePresence>
+        </div>
+      </div>
+    </motion.div>
+  );
+}

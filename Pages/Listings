@@ -1,0 +1,215 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
+import { 
+  Plus,
+  MoreVertical,
+  Star,
+  Eye,
+  Pause,
+  Play,
+  Edit,
+  Trash2,
+  BadgeCheck,
+  Calendar
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import BottomNav from '@/components/common/BottomNav';
+
+export default function Listings() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const [activeTab, setActiveTab] = useState('active');
+
+  // Fetch bikes from database
+  const { data: bikes = [], isLoading } = useQuery({
+    queryKey: ['owner-bikes'],
+    queryFn: async () => {
+      const user = await base44.auth.me();
+      return await base44.entities.Bike.filter({ owner_id: user.id });
+    },
+  });
+
+  // Fetch bookings to check if bikes are booked
+  const { data: bookings = [] } = useQuery({
+    queryKey: ['owner-bookings'],
+    queryFn: async () => {
+      const user = await base44.auth.me();
+      return await base44.entities.Booking.filter({ owner_id: user.id, status: 'approved' });
+    },
+  });
+
+  // Check if a bike is currently booked
+  const isBikeBooked = (bikeId) => {
+    const now = new Date();
+    return bookings.some(booking => 
+      booking.bike_id === bikeId && 
+      new Date(booking.start_date) <= now && 
+      new Date(booking.end_date) >= now
+    );
+  };
+
+  const filteredListings = activeTab === 'active' 
+    ? bikes.filter(b => b.is_available)
+    : bikes.filter(b => !b.is_available);
+
+  return (
+    <div className="min-h-screen bg-gray-50 pb-24">
+      {/* Header */}
+      <div className="bg-white px-4 pt-6 pb-4 sticky top-0 z-10">
+        <div className="flex items-center justify-between mb-4">
+          <h1 className="text-2xl font-bold text-gray-900 font-nunito">{t('listings')}</h1>
+          <Button
+            onClick={() => navigate(createPageUrl('CreateListing'))}
+            size="sm"
+            className="rounded-xl bg-[#ED6140] hover:bg-[#d55638]"
+          >
+            <Plus className="w-4 h-4 mr-1" />
+            Add
+          </Button>
+        </div>
+        
+        {/* Tabs */}
+        <div className="flex gap-2">
+          <button
+            onClick={() => setActiveTab('active')}
+            className={`flex-1 py-3 rounded-xl text-sm font-medium transition-all ${
+              activeTab === 'active'
+                ? 'bg-[#297B87] text-white'
+                : 'bg-gray-100 text-gray-600'
+            }`}
+          >
+            Active ({bikes.filter(b => b.is_available).length})
+          </button>
+          <button
+            onClick={() => setActiveTab('paused')}
+            className={`flex-1 py-3 rounded-xl text-sm font-medium transition-all ${
+              activeTab === 'paused'
+                ? 'bg-[#297B87] text-white'
+                : 'bg-gray-100 text-gray-600'
+            }`}
+          >
+            Paused ({bikes.filter(b => !b.is_available).length})
+          </button>
+        </div>
+      </div>
+
+      {/* Listings Grid */}
+      <div className="px-4 py-4">
+        {isLoading ? (
+          <div className="text-center py-12">
+            <p className="text-gray-500">Loading...</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {filteredListings.map((listing, index) => {
+              const isBooked = isBikeBooked(listing.id);
+              return (
+              <motion.div
+              key={listing.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
+              className="bg-white rounded-2xl overflow-hidden shadow-sm"
+            >
+              <div className="flex">
+                <div className="relative w-32 h-32 flex-shrink-0">
+                  <img
+                    src={listing.images?.[0] || 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400'}
+                    alt={listing.model}
+                    className="w-full h-full object-cover"
+                  />
+                  {listing.is_verified && (
+                    <div className="absolute top-2 left-2 w-6 h-6 bg-[#297B87] rounded-full flex items-center justify-center">
+                      <BadgeCheck className="w-4 h-4 text-white" />
+                    </div>
+                  )}
+                  {isBooked && (
+                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                      <div className="bg-[#ED6140] px-3 py-1 rounded-lg flex items-center gap-1">
+                        <Calendar className="w-4 h-4 text-white" />
+                        <span className="text-white text-sm font-semibold">Booked</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 p-4">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h3 className="font-bold text-gray-900">{listing.model}</h3>
+                      <p className="text-sm text-gray-500">{listing.brand}</p>
+                    </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button className="w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center">
+                          <MoreVertical className="w-5 h-5 text-gray-400" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem>
+                          <Edit className="w-4 h-4 mr-2" />
+                          {t('edit_listing')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          {listing.is_available ? (
+                            <>
+                              <Pause className="w-4 h-4 mr-2" />
+                              {t('pause_listing')}
+                            </>
+                          ) : (
+                            <>
+                              <Play className="w-4 h-4 mr-2" />
+                              Activate
+                            </>
+                          )}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="text-red-500">
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                  
+                  <div className="flex items-center gap-3 mt-2">
+                    <div className="flex items-center gap-1">
+                      <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+                      <span className="text-sm font-medium">{listing.rating || 0}</span>
+                    </div>
+                    <span className="text-gray-300">•</span>
+                    <span className="text-sm text-gray-500">{listing.total_rides || 0} rentals</span>
+                  </div>
+
+                  <div className="flex items-center justify-between mt-3">
+                    <p className="text-[#ED6140] font-bold">
+                      ৳{listing.price_per_hour}<span className="text-xs font-normal text-gray-500">/hr</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+              </motion.div>
+              );
+            })}
+          </div>
+        )}
+        {!isLoading && filteredListings.length === 0 && (
+          <div className="text-center py-12">
+            <p className="text-gray-500">No {activeTab} listings</p>
+          </div>
+        )}
+      </div>
+
+      <BottomNav />
+    </div>
+  );
+}

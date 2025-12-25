@@ -1,0 +1,412 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  ChevronLeft, 
+  ChevronRight,
+  Camera,
+  Plus,
+  X,
+  Check,
+  Loader2,
+  MapPin,
+  Car,
+  DollarSign,
+  Calendar
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const steps = [
+  { id: 'details', label: 'Details', icon: Car },
+  { id: 'photos', label: 'Photos', icon: Camera },
+  { id: 'pricing', label: 'Pricing', icon: DollarSign },
+  { id: 'pickup', label: 'Pickup', icon: MapPin },
+];
+
+const bikeTypes = ['commuter', 'scooter', 'sport', 'cruiser'];
+const fuelTypes = ['petrol', 'electric'];
+
+export default function CreateListing() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const [currentStep, setCurrentStep] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [photos, setPhotos] = useState([]);
+  const [formData, setFormData] = useState({
+    model: '',
+    brand: '',
+    year: '',
+    type: '',
+    engine_cc: '',
+    fuel_type: 'petrol',
+    mileage: '',
+    features: [],
+    price_per_hour: '',
+    price_per_day: '',
+    price_per_week: '',
+    pickup_points: [],
+    allow_meet_owner: true,
+    area: '',
+    address: '',
+  });
+
+  const features = ['ABS', 'LED Headlight', 'Digital Console', 'USB Charger', 'Disc Brake', 'Alloy Wheels'];
+
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const toggleFeature = (feature) => {
+    setFormData(prev => ({
+      ...prev,
+      features: prev.features.includes(feature)
+        ? prev.features.filter(f => f !== feature)
+        : [...prev.features, feature]
+    }));
+  };
+
+  const handleAddPhoto = () => {
+    setPhotos(prev => [...prev, `photo-${prev.length + 1}`]);
+  };
+
+  const handleNext = () => {
+    if (currentStep < steps.length - 1) {
+      setCurrentStep(currentStep + 1);
+    } else {
+      handleSubmit();
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    } else {
+      navigate(-1);
+    }
+  };
+
+  const handleSubmit = async () => {
+    setLoading(true);
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    navigate(createPageUrl('Listings'));
+  };
+
+  const renderStep = () => {
+    switch (currentStep) {
+      case 0:
+        return (
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            className="space-y-6"
+          >
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Bike Model *</label>
+              <Input
+                value={formData.model}
+                onChange={(e) => handleInputChange('model', e.target.value)}
+                placeholder="e.g., FZS-FI V3"
+                className="h-14 rounded-2xl"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Brand *</label>
+                <Input
+                  value={formData.brand}
+                  onChange={(e) => handleInputChange('brand', e.target.value)}
+                  placeholder="e.g., Yamaha"
+                  className="h-14 rounded-2xl"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Year *</label>
+                <Input
+                  type="number"
+                  value={formData.year}
+                  onChange={(e) => handleInputChange('year', e.target.value)}
+                  placeholder="2024"
+                  className="h-14 rounded-2xl"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Type *</label>
+              <div className="grid grid-cols-2 gap-2">
+                {bikeTypes.map((type) => (
+                  <button
+                    key={type}
+                    onClick={() => handleInputChange('type', type)}
+                    className={`py-3 rounded-xl text-sm font-medium capitalize transition-all ${
+                      formData.type === type
+                        ? 'bg-[#ED6140] text-white'
+                        : 'bg-gray-100 text-gray-600'
+                    }`}
+                  >
+                    {t(type)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Engine (cc)</label>
+                <Input
+                  type="number"
+                  value={formData.engine_cc}
+                  onChange={(e) => handleInputChange('engine_cc', e.target.value)}
+                  placeholder="149"
+                  className="h-14 rounded-2xl"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Mileage</label>
+                <Input
+                  value={formData.mileage}
+                  onChange={(e) => handleInputChange('mileage', e.target.value)}
+                  placeholder="45 km/l"
+                  className="h-14 rounded-2xl"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Features</label>
+              <div className="flex flex-wrap gap-2">
+                {features.map((feature) => (
+                  <button
+                    key={feature}
+                    onClick={() => toggleFeature(feature)}
+                    className={`px-3 py-2 rounded-xl text-sm font-medium transition-all ${
+                      formData.features.includes(feature)
+                        ? 'bg-[#297B87] text-white'
+                        : 'bg-gray-100 text-gray-600'
+                    }`}
+                  >
+                    {feature}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        );
+
+      case 1:
+        return (
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            className="space-y-6"
+          >
+            <p className="text-gray-500">Add at least 3 photos of your bike from different angles</p>
+            <div className="grid grid-cols-3 gap-3">
+              {photos.map((_, i) => (
+                <div
+                  key={i}
+                  className="aspect-square rounded-2xl bg-teal-50 border-2 border-[#297B87] flex items-center justify-center"
+                >
+                  <Check className="w-8 h-8 text-[#297B87]" />
+                </div>
+              ))}
+              <button
+                onClick={handleAddPhoto}
+                className="aspect-square rounded-2xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center hover:border-[#ED6140] transition-colors"
+              >
+                <Camera className="w-8 h-8 text-gray-400 mb-1" />
+                <span className="text-xs text-gray-400">Add Photo</span>
+              </button>
+            </div>
+            <p className="text-xs text-gray-500">{photos.length}/6 photos</p>
+          </motion.div>
+        );
+
+      case 2:
+        return (
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            className="space-y-6"
+          >
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Price per Hour (৳) *</label>
+              <Input
+                type="number"
+                value={formData.price_per_hour}
+                onChange={(e) => handleInputChange('price_per_hour', e.target.value)}
+                placeholder="80"
+                className="h-14 rounded-2xl"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Price per Day (৳) *</label>
+              <Input
+                type="number"
+                value={formData.price_per_day}
+                onChange={(e) => handleInputChange('price_per_day', e.target.value)}
+                placeholder="500"
+                className="h-14 rounded-2xl"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Price per Week (৳)</label>
+              <Input
+                type="number"
+                value={formData.price_per_week}
+                onChange={(e) => handleInputChange('price_per_week', e.target.value)}
+                placeholder="3000"
+                className="h-14 rounded-2xl"
+              />
+            </div>
+            <div className="p-4 bg-teal-50 rounded-2xl">
+              <p className="text-sm text-[#297B87]">
+                💡 Tip: Competitive pricing attracts more renters. Check similar bikes in your area.
+              </p>
+            </div>
+          </motion.div>
+        );
+
+      case 3:
+        return (
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            className="space-y-6"
+          >
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Area *</label>
+              <Select onValueChange={(value) => handleInputChange('area', value)}>
+                <SelectTrigger className="h-14 rounded-2xl">
+                  <SelectValue placeholder="Select area" />
+                </SelectTrigger>
+                <SelectContent>
+                  {['Gulshan', 'Banani', 'Dhanmondi', 'Mirpur', 'Uttara', 'Mohammadpur'].map((area) => (
+                    <SelectItem key={area} value={area}>{area}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Address</label>
+              <Textarea
+                value={formData.address}
+                onChange={(e) => handleInputChange('address', e.target.value)}
+                placeholder="Detailed address for pickup"
+                className="rounded-2xl"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Pickup Options</label>
+              <div className="space-y-3">
+                <button
+                  onClick={() => handleInputChange('allow_meet_owner', !formData.allow_meet_owner)}
+                  className={`w-full p-4 rounded-2xl border-2 text-left transition-all ${
+                    formData.allow_meet_owner
+                      ? 'border-[#297B87] bg-teal-50'
+                      : 'border-gray-100'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
+                      formData.allow_meet_owner ? 'border-[#297B87] bg-[#297B87]' : 'border-gray-300'
+                    }`}>
+                      {formData.allow_meet_owner && <Check className="w-4 h-4 text-white" />}
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">Meet Owner</p>
+                      <p className="text-sm text-gray-500">Allow pickup at your location</p>
+                    </div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Header */}
+      <div className="flex items-center gap-4 px-4 pt-6 pb-4 border-b border-gray-100">
+        <button
+          onClick={handleBack}
+          className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center"
+        >
+          <ChevronLeft className="w-5 h-5 text-gray-600" />
+        </button>
+        <div>
+          <h1 className="text-xl font-bold text-gray-900 font-nunito">{t('create_listing')}</h1>
+          <p className="text-sm text-gray-500">Step {currentStep + 1} of {steps.length}</p>
+        </div>
+      </div>
+
+      {/* Progress */}
+      <div className="px-4 py-4">
+        <div className="flex gap-2">
+          {steps.map((step, i) => (
+            <div
+              key={step.id}
+              className={`flex-1 h-1.5 rounded-full transition-colors ${
+                i <= currentStep ? 'bg-[#ED6140]' : 'bg-gray-200'
+              }`}
+            />
+          ))}
+        </div>
+        <div className="flex items-center justify-between mt-2">
+          {steps.map((step, i) => {
+            const Icon = step.icon;
+            return (
+              <div
+                key={step.id}
+                className={`flex flex-col items-center ${
+                  i <= currentStep ? 'text-[#ED6140]' : 'text-gray-400'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span className="text-[10px] mt-1">{step.label}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto px-4 py-4">
+        <AnimatePresence mode="wait">
+          {renderStep()}
+        </AnimatePresence>
+      </div>
+
+      {/* Footer */}
+      <div className="p-4 border-t border-gray-100">
+        <Button
+          onClick={handleNext}
+          disabled={loading}
+          className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl text-base font-semibold"
+        >
+          {loading ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : currentStep === steps.length - 1 ? (
+            'Publish Listing'
+          ) : (
+            <>
+              {t('next')}
+              <ChevronRight className="w-5 h-5 ml-2" />
+            </>
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,476 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
+import { motion, AnimatePresence } from 'framer-motion';
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { 
+  Search, 
+  MapPin, 
+  SlidersHorizontal, 
+  List, 
+  Map as MapIcon,
+  X,
+  Star,
+  BadgeCheck,
+  Navigation,
+  Loader2,
+  AlertCircle
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import BottomNav from '@/components/common/BottomNav';
+import BikeCard from '@/components/common/BikeCard';
+import SafetyTip from '@/components/common/SafetyTip';
+
+// Custom bike marker icon
+const bikeMarkerIcon = L.divIcon({
+  className: 'custom-bike-marker',
+  html: `<div class="bike-marker-pin"></div>`,
+  iconSize: [28, 28],
+  iconAnchor: [14, 28],
+});
+
+const areas = [
+  { key: 'gulshan', lat: 23.7925, lng: 90.4078 },
+  { key: 'mirpur', lat: 23.8069, lng: 90.3687 },
+  { key: 'dhanmondi', lat: 23.7461, lng: 90.3742 },
+  { key: 'uttara', lat: 23.8759, lng: 90.3795 },
+  { key: 'mohammadpur', lat: 23.7651, lng: 90.3589 },
+  { key: 'banani', lat: 23.7937, lng: 90.4066 },
+  { key: 'motijheel', lat: 23.7330, lng: 90.4170 },
+];
+
+export default function RenterMap() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const [view, setView] = useState('map'); // 'map' or 'list'
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+  const [selectedBike, setSelectedBike] = useState(null);
+  const [selectedArea, setSelectedArea] = useState(null);
+  const [center, setCenter] = useState([23.7925, 90.4078]); // Dhaka default
+  const [filters, setFilters] = useState({
+    priceRange: [0, 500],
+    distance: 5,
+    bikeType: 'all',
+    rating: 0,
+    pickupMethod: 'all',
+  });
+
+  const { data: bikes = [], isLoading, error } = useQuery({
+    queryKey: ['bikes'],
+    queryFn: () => base44.entities.Bike.filter({ is_available: true }),
+  });
+
+  const handleAreaClick = (area) => {
+    setCenter([area.lat, area.lng]);
+    setSearchQuery(t(area.key));
+    setSelectedArea(area.key);
+  };
+
+  const handleBikeClick = (bike) => {
+    setSelectedBike(bike);
+  };
+
+  const filteredBikes = bikes.filter(bike => {
+    // Area filter
+    if (selectedArea) {
+      const areaMatch = bike.location?.area?.toLowerCase() === t(selectedArea).toLowerCase();
+      if (!areaMatch) return false;
+    }
+    // Other filters
+    if (filters.bikeType !== 'all' && bike.type !== filters.bikeType) return false;
+    if (filters.rating > 0 && bike.rating < filters.rating) return false;
+    if (bike.price_per_hour < filters.priceRange[0] || bike.price_per_hour > filters.priceRange[1]) return false;
+    return true;
+  });
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Search Header */}
+      <div className="absolute top-0 left-0 right-0 z-[1000] p-4 space-y-3">
+        <div className="flex items-center gap-2">
+          <div className="flex-1 relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t('search_location')}
+              className="h-12 pl-12 pr-4 rounded-2xl bg-white shadow-lg border-0 text-base"
+            />
+          </div>
+          <button
+            onClick={() => setShowFilters(true)}
+            className="w-12 h-12 bg-white rounded-2xl shadow-lg flex items-center justify-center"
+          >
+            <SlidersHorizontal className="w-5 h-5 text-gray-600" />
+          </button>
+        </div>
+
+        {/* Area Chips */}
+        <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 no-scrollbar">
+          <button
+            onClick={() => {
+              setSelectedArea(null);
+              setCenter([23.7925, 90.4078]);
+            }}
+            className={`flex-shrink-0 px-4 py-2 rounded-xl shadow-md text-sm font-medium transition-colors ${
+              !selectedArea 
+                ? 'bg-[#ED6140] text-white' 
+                : 'bg-white text-gray-700 hover:bg-gray-50'
+            }`}
+          >
+            All Areas
+          </button>
+          {areas.map((area) => (
+            <button
+              key={area.key}
+              onClick={() => handleAreaClick(area)}
+              className={`flex-shrink-0 px-4 py-2 rounded-xl shadow-md text-sm font-medium transition-colors ${
+                selectedArea === area.key
+                  ? 'bg-[#ED6140] text-white'
+                  : 'bg-white text-gray-700 hover:bg-gray-50'
+              }`}
+            >
+              {t(area.key)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Map/List Toggle */}
+      <div className="absolute top-32 right-4 z-[1000]">
+        <div className="flex flex-col bg-white rounded-2xl shadow-lg overflow-hidden">
+          <button
+            onClick={() => setView('map')}
+            className={`flex items-center justify-center w-12 h-12 transition-colors ${
+              view === 'map' ? 'bg-[#ED6140] text-white' : 'text-gray-600 hover:bg-gray-50'
+            }`}
+          >
+            <MapIcon className="w-5 h-5" />
+          </button>
+          <div className="w-full h-px bg-gray-100" />
+          <button
+            onClick={() => setView('list')}
+            className={`flex items-center justify-center w-12 h-12 transition-colors ${
+              view === 'list' ? 'bg-[#ED6140] text-white' : 'text-gray-600 hover:bg-gray-50'
+            }`}
+          >
+            <List className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Map View */}
+      {view === 'map' && (
+        <div className="flex-1 relative">
+          {isLoading ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-50 z-[999]">
+              <Loader2 className="w-8 h-8 text-[#ED6140] animate-spin mb-4" />
+              <SafetyTip className="max-w-xs" />
+            </div>
+          ) : error ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-50 z-[999]">
+              <AlertCircle className="w-12 h-12 text-red-400 mb-4" />
+              <p className="text-gray-600 font-medium">{t('error')}</p>
+              <Button onClick={() => window.location.reload()} className="mt-4">
+                {t('retry')}
+              </Button>
+            </div>
+          ) : (
+            <MapContainer
+              center={center}
+              zoom={13}
+              className="absolute inset-0 z-0"
+              zoomControl={false}
+            >
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+
+              {/* Bike Markers */}
+              {filteredBikes.map((bike) => {
+                if (!bike.location?.lat || !bike.location?.lng) return null;
+                return (
+                  <Marker
+                    key={bike.id}
+                    position={[bike.location.lat, bike.location.lng]}
+                    icon={bikeMarkerIcon}
+                    eventHandlers={{
+                      click: () => handleBikeClick(bike)
+                    }}
+                  >
+                    <Popup>
+                      <div className="text-center">
+                        <p className="font-semibold">{bike.model}</p>
+                        <p className="text-sm text-gray-600">৳{bike.price_per_hour}/hr</p>
+                      </div>
+                    </Popup>
+                  </Marker>
+                );
+              })}
+            </MapContainer>
+          )}
+        </div>
+      )}
+
+      {/* List View */}
+      {view === 'list' && (
+        <div className="flex-1 pt-32 pb-24 px-4 overflow-y-auto">
+          <div className="space-y-4">
+            {filteredBikes.map((bike) => (
+              <BikeCard
+                key={bike.id}
+                bike={bike}
+                onClick={() => navigate(createPageUrl('BikeDetail') + `?id=${bike.id}`)}
+              />
+            ))}
+            {filteredBikes.length === 0 && (
+              <div className="text-center py-12">
+                <MapPin className="w-12 h-12 text-gray-300 mx-auto mb-4" />
+                <p className="text-gray-500">No bikes found in this area</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Selected Bike Preview */}
+      <AnimatePresence>
+        {selectedBike && view === 'map' && (
+          <motion.div
+            initial={{ y: 200, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 200, opacity: 0 }}
+            className="absolute bottom-24 left-4 right-4 z-[1000]"
+          >
+            <div className="bg-white rounded-3xl shadow-xl p-4">
+              <button
+                onClick={() => setSelectedBike(null)}
+                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"
+              >
+                <X className="w-4 h-4 text-gray-500" />
+              </button>
+              <div className="flex gap-4">
+                <div className="relative w-24 h-24 rounded-2xl overflow-hidden bg-gray-100 flex-shrink-0">
+                  <img
+                    src={selectedBike.images?.[0] || 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=200'}
+                    alt={selectedBike.model}
+                    className="w-full h-full object-cover"
+                  />
+                  {selectedBike.is_verified && (
+                    <div className="absolute top-1 right-1 w-5 h-5 bg-[#297B87] rounded-full flex items-center justify-center">
+                      <BadgeCheck className="w-3 h-3 text-white" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-bold text-gray-900">{selectedBike.model}</h3>
+                  <div className="flex items-center gap-2 mt-1">
+                    <div className="flex items-center gap-1">
+                      <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
+                      <span className="text-xs font-medium">{selectedBike.rating?.toFixed(1)}</span>
+                    </div>
+                    <span className="text-gray-300">•</span>
+                    <span className="text-xs text-gray-500">{selectedBike.distance || '0.5'} km</span>
+                  </div>
+                  <p className="text-[#ED6140] font-bold mt-2">
+                    ৳{selectedBike.price_per_hour}<span className="text-xs font-normal text-gray-500">{t('per_hour')}</span>
+                  </p>
+                </div>
+              </div>
+              <Button
+                onClick={() => navigate(createPageUrl('BikeDetail') + `?id=${selectedBike.id}`)}
+                className="w-full mt-4 h-12 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-xl font-semibold"
+              >
+                View Details
+                <Navigation className="w-4 h-4 ml-2" />
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Filter Sheet */}
+      <AnimatePresence>
+        {showFilters && (
+          <FilterSheet 
+            filters={filters} 
+            setFilters={setFilters} 
+            onClose={() => setShowFilters(false)} 
+          />
+        )}
+      </AnimatePresence>
+
+      <BottomNav />
+    </div>
+  );
+}
+
+function FilterSheet({ filters, setFilters, onClose }) {
+  const { t } = useLanguage();
+  const [localFilters, setLocalFilters] = useState(filters);
+
+  const bikeTypes = ['all', 'commuter', 'scooter', 'sport', 'cruiser'];
+  const distances = [1, 3, 5, 10];
+  const ratings = [0, 3, 4, 4.5];
+
+  const handleApply = () => {
+    setFilters(localFilters);
+    onClose();
+  };
+
+  return (
+    <>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 bg-black/50 z-[1001]"
+        onClick={onClose}
+      />
+      <motion.div
+        initial={{ y: '100%' }}
+        animate={{ y: 0 }}
+        exit={{ y: '100%' }}
+        transition={{ type: 'spring', damping: 25 }}
+        className="fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl z-[1002] max-h-[80vh] overflow-y-auto"
+      >
+        <div className="p-6">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl font-bold text-gray-900">{t('filter')}</h2>
+            <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+              <X className="w-5 h-5 text-gray-500" />
+            </button>
+          </div>
+
+          {/* Price Range */}
+          <div className="mb-6">
+            <h3 className="font-semibold text-gray-900 mb-3">{t('price_range')}</h3>
+            <div className="flex items-center gap-4">
+              <Input
+                type="number"
+                value={localFilters.priceRange[0]}
+                onChange={(e) => setLocalFilters(prev => ({
+                  ...prev,
+                  priceRange: [parseInt(e.target.value) || 0, prev.priceRange[1]]
+                }))}
+                className="h-12 rounded-xl"
+                placeholder="Min"
+              />
+              <span className="text-gray-400">-</span>
+              <Input
+                type="number"
+                value={localFilters.priceRange[1]}
+                onChange={(e) => setLocalFilters(prev => ({
+                  ...prev,
+                  priceRange: [prev.priceRange[0], parseInt(e.target.value) || 500]
+                }))}
+                className="h-12 rounded-xl"
+                placeholder="Max"
+              />
+            </div>
+          </div>
+
+          {/* Distance */}
+          <div className="mb-6">
+            <h3 className="font-semibold text-gray-900 mb-3">{t('distance')}</h3>
+            <div className="flex gap-2">
+              {distances.map((d) => (
+                <button
+                  key={d}
+                  onClick={() => setLocalFilters(prev => ({ ...prev, distance: d }))}
+                  className={`flex-1 py-3 rounded-xl text-sm font-medium transition-colors ${
+                    localFilters.distance === d
+                      ? 'bg-[#ED6140] text-white'
+                      : 'bg-gray-100 text-gray-600'
+                  }`}
+                >
+                  {d} km
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Bike Type */}
+          <div className="mb-6">
+            <h3 className="font-semibold text-gray-900 mb-3">{t('bike_type')}</h3>
+            <div className="flex flex-wrap gap-2">
+              {bikeTypes.map((type) => (
+                <button
+                  key={type}
+                  onClick={() => setLocalFilters(prev => ({ ...prev, bikeType: type }))}
+                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors capitalize ${
+                    localFilters.bikeType === type
+                      ? 'bg-[#ED6140] text-white'
+                      : 'bg-gray-100 text-gray-600'
+                  }`}
+                >
+                  {type === 'all' ? 'All' : t(type)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Rating */}
+          <div className="mb-6">
+            <h3 className="font-semibold text-gray-900 mb-3">{t('rating')}</h3>
+            <div className="flex gap-2">
+              {ratings.map((r) => (
+                <button
+                  key={r}
+                  onClick={() => setLocalFilters(prev => ({ ...prev, rating: r }))}
+                  className={`flex-1 py-3 rounded-xl text-sm font-medium transition-colors flex items-center justify-center gap-1 ${
+                    localFilters.rating === r
+                      ? 'bg-[#ED6140] text-white'
+                      : 'bg-gray-100 text-gray-600'
+                  }`}
+                >
+                  {r === 0 ? 'All' : (
+                    <>
+                      {r}+
+                      <Star className="w-3 h-3 fill-current" />
+                    </>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Pickup Method */}
+          <div className="mb-8">
+            <h3 className="font-semibold text-gray-900 mb-3">{t('pickup_method')}</h3>
+            <div className="flex gap-2">
+              {['all', 'pickup_point', 'meet_owner'].map((method) => (
+                <button
+                  key={method}
+                  onClick={() => setLocalFilters(prev => ({ ...prev, pickupMethod: method }))}
+                  className={`flex-1 py-3 rounded-xl text-sm font-medium transition-colors ${
+                    localFilters.pickupMethod === method
+                      ? 'bg-[#ED6140] text-white'
+                      : 'bg-gray-100 text-gray-600'
+                  }`}
+                >
+                  {method === 'all' ? 'All' : t(method)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <Button
+            onClick={handleApply}
+            className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl text-base font-semibold"
+          >
+            Apply Filters
+          </Button>
+        </div>
+      </motion.div>
+    </>
+  );
+}

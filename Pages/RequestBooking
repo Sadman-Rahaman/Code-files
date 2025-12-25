@@ -1,0 +1,240 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { base44 } from '@/api/base44Client';
+import { motion } from 'framer-motion';
+import { format, addHours, addDays } from 'date-fns';
+import { 
+  ChevronLeft, 
+  Calendar,
+  Clock,
+  MapPin,
+  User,
+  ChevronRight,
+  Loader2
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import SafetyTip from '@/components/common/SafetyTip';
+
+export default function RequestBooking() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const [loading, setLoading] = useState(false);
+  const [durationType, setDurationType] = useState('hourly');
+  const [durationValue, setDurationValue] = useState(2);
+  const [startDate, setStartDate] = useState(format(new Date(), "yyyy-MM-dd'T'HH:mm"));
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const bikeId = urlParams.get('id');
+  const pickupMethod = urlParams.get('pickup') || 'pickup_point';
+
+  // Demo bike data
+  const bike = {
+    id: bikeId || 'demo',
+    model: 'Yamaha FZS-FI V3',
+    image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400',
+    price_per_hour: 80,
+    price_per_day: 500,
+    price_per_week: 3000,
+    owner_name: 'Rahman Ahmed',
+    pickup_point: 'Gulshan Pickup Hub - Gate 3',
+  };
+
+  const durationTypes = [
+    { id: 'hourly', label: t('hours'), price: bike.price_per_hour },
+    { id: 'daily', label: t('days'), price: bike.price_per_day },
+    { id: 'weekly', label: t('weeks'), price: bike.price_per_week },
+  ];
+
+  const calculateTotal = () => {
+    const priceMap = {
+      hourly: bike.price_per_hour,
+      daily: bike.price_per_day,
+      weekly: bike.price_per_week,
+    };
+    return priceMap[durationType] * durationValue;
+  };
+
+  const calculateEndDate = () => {
+    const start = new Date(startDate);
+    if (durationType === 'hourly') return addHours(start, durationValue);
+    if (durationType === 'daily') return addDays(start, durationValue);
+    return addDays(start, durationValue * 7);
+  };
+
+  const handleSubmit = async () => {
+    setLoading(true);
+    
+    try {
+      // In real app, create booking
+      // await base44.entities.Booking.create({...});
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      navigate(createPageUrl('BookingSubmitted') + `?id=demo`);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Header */}
+      <div className="flex items-center gap-4 px-4 pt-6 pb-4 border-b border-gray-100">
+        <button
+          onClick={() => navigate(-1)}
+          className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center"
+        >
+          <ChevronLeft className="w-5 h-5 text-gray-600" />
+        </button>
+        <h1 className="text-xl font-bold text-gray-900 font-nunito">{t('request_booking')}</h1>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-4 py-6">
+        {/* Bike Summary */}
+        <div className="flex gap-4 p-4 bg-gray-50 rounded-2xl mb-6">
+          <div className="w-20 h-20 rounded-xl overflow-hidden bg-gray-200">
+            <img src={bike.image} alt={bike.model} className="w-full h-full object-cover" />
+          </div>
+          <div>
+            <h2 className="font-bold text-gray-900">{bike.model}</h2>
+            <p className="text-sm text-gray-500 mt-0.5">{bike.owner_name}</p>
+            <div className="flex items-center gap-1 mt-2 text-sm text-gray-600">
+              {pickupMethod === 'pickup_point' ? (
+                <>
+                  <MapPin className="w-4 h-4 text-[#ED6140]" />
+                  {bike.pickup_point}
+                </>
+              ) : (
+                <>
+                  <User className="w-4 h-4 text-[#297B87]" />
+                  {t('meet_owner')}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Start Date/Time */}
+        <div className="mb-6">
+          <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+            <Calendar className="w-5 h-5 text-[#ED6140]" />
+            {t('start_date')}
+          </h3>
+          <Input
+            type="datetime-local"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            className="h-14 rounded-2xl text-base"
+          />
+        </div>
+
+        {/* Duration Type */}
+        <div className="mb-6">
+          <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+            <Clock className="w-5 h-5 text-[#ED6140]" />
+            {t('select_duration')}
+          </h3>
+          <div className="grid grid-cols-3 gap-3">
+            {durationTypes.map((type) => (
+              <button
+                key={type.id}
+                onClick={() => setDurationType(type.id)}
+                className={`p-4 rounded-2xl border-2 text-center transition-all ${
+                  durationType === type.id
+                    ? 'border-[#ED6140] bg-orange-50'
+                    : 'border-gray-100'
+                }`}
+              >
+                <p className={`font-semibold ${
+                  durationType === type.id ? 'text-[#ED6140]' : 'text-gray-900'
+                }`}>
+                  {type.label}
+                </p>
+                <p className="text-xs text-gray-500 mt-1">৳{type.price}/unit</p>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Duration Value */}
+        <div className="mb-6">
+          <h3 className="font-semibold text-gray-900 mb-3">
+            How many {durationType === 'hourly' ? 'hours' : durationType === 'daily' ? 'days' : 'weeks'}?
+          </h3>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setDurationValue(Math.max(1, durationValue - 1))}
+              className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center text-xl font-bold"
+            >
+              -
+            </button>
+            <div className="flex-1 text-center">
+              <span className="text-4xl font-bold text-gray-900">{durationValue}</span>
+              <span className="text-gray-500 ml-2">
+                {durationType === 'hourly' ? 'hrs' : durationType === 'daily' ? 'days' : 'wks'}
+              </span>
+            </div>
+            <button
+              onClick={() => setDurationValue(durationValue + 1)}
+              className="w-12 h-12 rounded-xl bg-[#ED6140] flex items-center justify-center text-xl font-bold text-white"
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        {/* End Date Preview */}
+        <div className="p-4 bg-teal-50 rounded-2xl mb-6">
+          <p className="text-sm text-[#297B87] font-medium">Expected Return</p>
+          <p className="text-lg font-bold text-gray-900 mt-1">
+            {format(calculateEndDate(), 'PPp')}
+          </p>
+        </div>
+
+        {/* Price Summary */}
+        <div className="p-4 bg-gray-50 rounded-2xl mb-6">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-gray-600">
+              {durationValue} {durationType === 'hourly' ? 'hour' : durationType === 'daily' ? 'day' : 'week'}(s) × ৳{durationTypes.find(d => d.id === durationType)?.price}
+            </span>
+            <span className="font-medium">৳{calculateTotal().toLocaleString()}</span>
+          </div>
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-gray-600">Service fee</span>
+            <span className="font-medium">৳{Math.round(calculateTotal() * 0.05).toLocaleString()}</span>
+          </div>
+          <div className="border-t border-gray-200 mt-3 pt-3 flex items-center justify-between">
+            <span className="font-bold text-gray-900">{t('total')}</span>
+            <span className="text-xl font-bold text-[#ED6140]">
+              ৳{Math.round(calculateTotal() * 1.05).toLocaleString()}
+            </span>
+          </div>
+        </div>
+
+        <SafetyTip />
+      </div>
+
+      {/* Submit Button */}
+      <div className="p-4 border-t border-gray-100">
+        <Button
+          onClick={handleSubmit}
+          disabled={loading}
+          className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl text-base font-semibold"
+        >
+          {loading ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : (
+            <>
+              {t('request_booking')}
+              <ChevronRight className="w-5 h-5 ml-2" />
+            </>
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+}

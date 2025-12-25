@@ -1,0 +1,130 @@
+{
+  "name": "UserProfile",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "avatar": {
+      "type": "string"
+    },
+    "current_role": {
+      "type": "string",
+      "enum": [
+        "renter",
+        "owner"
+      ],
+      "default": "renter"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "en",
+        "bn"
+      ],
+      "default": "en"
+    },
+    "kyc_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "submitted",
+        "verified",
+        "rejected"
+      ],
+      "default": "pending"
+    },
+    "nid_number": {
+      "type": "string"
+    },
+    "nid_image": {
+      "type": "string"
+    },
+    "license_number": {
+      "type": "string"
+    },
+    "license_image": {
+      "type": "string"
+    },
+    "selfie_image": {
+      "type": "string"
+    },
+    "trust_score": {
+      "type": "number",
+      "default": 50
+    },
+    "total_rides": {
+      "type": "number",
+      "default": 0
+    },
+    "on_time_returns": {
+      "type": "number",
+      "default": 0
+    },
+    "average_rating": {
+      "type": "number",
+      "default": 0
+    },
+    "total_reviews": {
+      "type": "number",
+      "default": 0
+    },
+    "emergency_contact": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "relation": {
+          "type": "string"
+        }
+      }
+    },
+    "declared_status": {
+      "type": "string",
+      "enum": [
+        "student",
+        "employee",
+        "business",
+        "other"
+      ]
+    },
+    "owner_verification_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "submitted",
+        "verified",
+        "rejected"
+      ],
+      "default": "pending"
+    },
+    "ownership_docs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "total_earnings": {
+      "type": "number",
+      "default": 0
+    },
+    "pending_payout": {
+      "type": "number",
+      "default": 0
+    },
+    "completed_safety_quiz": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "user_id"
+  ]
+}

@@ -1,0 +1,173 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { useRole } from '@/components/ui/RoleContext';
+import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { 
+  Clock, 
+  CheckCircle2, 
+  XCircle, 
+  ChevronRight,
+  RefreshCw,
+  ShieldCheck
+} from 'lucide-react';
+
+const LOGO_URL = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/694c47002736f880f3590914/e6dcfa955_logo.png';
+
+export default function VerificationStatus() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const { role } = useRole();
+  const [status, setStatus] = useState('pending'); // 'pending', 'verified', 'rejected'
+
+  const statusConfig = {
+    pending: {
+      icon: Clock,
+      color: '#ED6140',
+      bg: 'bg-orange-50',
+      title_en: 'Verification Pending',
+      title_bn: 'যাচাই অপেক্ষমাণ',
+      desc_en: 'Your documents are being reviewed. This usually takes 2-4 hours.',
+      desc_bn: 'আপনার ডকুমেন্ট পর্যালোচনা করা হচ্ছে। এটি সাধারণত ২-৪ ঘণ্টা সময় নেয়।',
+    },
+    verified: {
+      icon: CheckCircle2,
+      color: '#297B87',
+      bg: 'bg-teal-50',
+      title_en: 'Verified Successfully!',
+      title_bn: 'সফলভাবে যাচাইকৃত!',
+      desc_en: 'Your identity has been verified. You can now start renting bikes.',
+      desc_bn: 'আপনার পরিচয় যাচাই করা হয়েছে। আপনি এখন বাইক ভাড়া শুরু করতে পারেন।',
+    },
+    rejected: {
+      icon: XCircle,
+      color: '#EF4444',
+      bg: 'bg-red-50',
+      title_en: 'Verification Failed',
+      title_bn: 'যাচাই ব্যর্থ',
+      desc_en: 'Your documents could not be verified. Please try again with clear photos.',
+      desc_bn: 'আপনার ডকুমেন্ট যাচাই করা যায়নি। পরিষ্কার ছবি দিয়ে আবার চেষ্টা করুন।',
+    },
+  };
+
+  const config = statusConfig[status];
+  const Icon = config.icon;
+
+  const handleContinue = () => {
+    if (role === 'owner') {
+      navigate(createPageUrl('OwnerDashboard'));
+    } else {
+      navigate(createPageUrl('Permissions'));
+    }
+  };
+
+  // Demo: Auto-verify after 3 seconds
+  React.useEffect(() => {
+    if (status === 'pending') {
+      const timer = setTimeout(() => setStatus('verified'), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [status]);
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-center px-4 pt-6 pb-4">
+        <button onClick={() => navigate(createPageUrl('RenterMap'))}>
+          <img src={LOGO_URL} alt="MotoRent" className="h-10 w-10 object-contain" />
+        </button>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 flex flex-col items-center justify-center px-6">
+        <motion.div
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col items-center text-center"
+        >
+          <motion.div
+            className={`w-24 h-24 rounded-3xl ${config.bg} flex items-center justify-center mb-6`}
+            animate={status === 'pending' ? { 
+              rotate: [0, 10, -10, 0],
+            } : {}}
+            transition={{ duration: 2, repeat: status === 'pending' ? Infinity : 0 }}
+          >
+            <Icon 
+              className="w-12 h-12" 
+              style={{ color: config.color }}
+              strokeWidth={1.5}
+            />
+          </motion.div>
+
+          <h1 className="text-2xl font-bold text-gray-900 mb-3 font-nunito">
+            {config.title_en}
+          </h1>
+          <p className="text-gray-500 max-w-xs leading-relaxed">
+            {config.desc_en}
+          </p>
+
+          {status === 'pending' && (
+            <motion.div
+              className="mt-8 flex items-center gap-2 text-[#ED6140]"
+              animate={{ opacity: [0.5, 1, 0.5] }}
+              transition={{ duration: 2, repeat: Infinity }}
+            >
+              <RefreshCw className="w-4 h-4 animate-spin" />
+              <span className="text-sm font-medium">Processing...</span>
+            </motion.div>
+          )}
+
+          {status === 'verified' && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="mt-8 flex items-center gap-2 px-4 py-2 bg-teal-50 rounded-full"
+            >
+              <ShieldCheck className="w-5 h-5 text-[#297B87]" />
+              <span className="text-sm font-medium text-[#297B87]">
+                Trust Score: 65
+              </span>
+            </motion.div>
+          )}
+        </motion.div>
+      </div>
+
+      {/* Footer */}
+      <div className="px-6 pb-8">
+        {status === 'verified' && (
+          <Button
+            onClick={handleContinue}
+            className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl text-base font-semibold"
+          >
+            {t('continue')}
+            <ChevronRight className="w-5 h-5 ml-2" />
+          </Button>
+        )}
+
+        {status === 'rejected' && (
+          <Button
+            onClick={() => navigate(createPageUrl('KYC'))}
+            className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl text-base font-semibold"
+          >
+            {t('retry')}
+            <RefreshCw className="w-5 h-5 ml-2" />
+          </Button>
+        )}
+
+        {status === 'pending' && (
+          <Button
+            onClick={handleContinue}
+            variant="outline"
+            className="w-full h-14 rounded-2xl text-base font-semibold"
+          >
+            Continue Later
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

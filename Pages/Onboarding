@@ -1,0 +1,136 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { useRole } from '@/components/ui/RoleContext';
+import LanguageToggle from '@/components/common/LanguageToggle';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronRight, MapPin, Shield, Wallet } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+const LOGO_URL = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/694c47002736f880f3590914/e6dcfa955_logo.png';
+
+const slides = [
+  {
+    icon: MapPin,
+    title_en: 'Find Bikes Nearby',
+    title_bn: 'কাছাকাছি বাইক খুঁজুন',
+    desc_en: 'Discover motorcycles available for rent in your area with real-time availability.',
+    desc_bn: 'রিয়েল-টাইম উপলব্ধতার সাথে আপনার এলাকায় ভাড়ার জন্য মোটরসাইকেল আবিষ্কার করুন।',
+    color: '#ED6140',
+    bg: 'bg-orange-50',
+  },
+  {
+    icon: Shield,
+    title_en: 'Verified & Secure',
+    title_bn: 'যাচাইকৃত ও নিরাপদ',
+    desc_en: 'All bikes and owners are verified. Ride with complete peace of mind.',
+    desc_bn: 'সমস্ত বাইক এবং মালিক যাচাইকৃত। সম্পূর্ণ নিশ্চিন্তে রাইড করুন।',
+    color: '#297B87',
+    bg: 'bg-teal-50',
+  },
+  {
+    icon: Wallet,
+    title_en: 'Easy Payments',
+    title_bn: 'সহজ পেমেন্ট',
+    desc_en: 'Pay with bKash, Nagad, bank transfer, or cash. Your choice, your convenience.',
+    desc_bn: 'bKash, Nagad, ব্যাংক ট্রান্সফার বা নগদে পেমেন্ট করুন। আপনার পছন্দ, আপনার সুবিধা।',
+    color: '#ED6140',
+    bg: 'bg-orange-50',
+  },
+];
+
+export default function Onboarding() {
+  const navigate = useNavigate();
+  const { language, t } = useLanguage();
+  const { role } = useRole();
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const handleNext = () => {
+    if (currentSlide < slides.length - 1) {
+      setCurrentSlide(currentSlide + 1);
+    } else {
+      navigate(createPageUrl('RoleSelect'));
+    }
+  };
+
+  const slide = slides[currentSlide];
+  const Icon = slide.icon;
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-between px-6 pt-6 pb-4">
+        <button 
+          onClick={() => navigate(createPageUrl(role === 'owner' ? 'OwnerDashboard' : 'RenterMap'))}
+          className="h-10 w-10"
+        >
+          <img src={LOGO_URL} alt="MotoRent" className="h-full w-full object-contain" />
+        </button>
+        <LanguageToggle />
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 flex flex-col px-6">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentSlide}
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -50 }}
+            transition={{ duration: 0.3 }}
+            className="flex-1 flex flex-col items-center justify-center"
+          >
+            <div 
+              className={`w-32 h-32 rounded-3xl ${slide.bg} flex items-center justify-center mb-8`}
+            >
+              <Icon className="w-16 h-16" style={{ color: slide.color }} strokeWidth={1.5} />
+            </div>
+
+            <h1 className="text-2xl font-bold text-gray-900 text-center mb-3 font-nunito">
+              {language === 'bn' ? slide.title_bn : slide.title_en}
+            </h1>
+            <p className="text-gray-500 text-center max-w-xs leading-relaxed">
+              {language === 'bn' ? slide.desc_bn : slide.desc_en}
+            </p>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Indicators */}
+        <div className="flex items-center justify-center gap-2 mb-8">
+          {slides.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setCurrentSlide(i)}
+              className={`h-2 rounded-full transition-all duration-300 ${
+                i === currentSlide 
+                  ? 'w-8 bg-[#ED6140]' 
+                  : 'w-2 bg-gray-200'
+              }`}
+            />
+          ))}
+        </div>
+
+        {/* Actions */}
+        <div className="pb-8 space-y-3">
+          <Button
+            onClick={handleNext}
+            className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl text-base font-semibold"
+          >
+            {currentSlide < slides.length - 1 ? t('next') : t('get_started')}
+            <ChevronRight className="w-5 h-5 ml-2" />
+          </Button>
+          
+          {currentSlide < slides.length - 1 && (
+            <button
+              onClick={() => navigate(createPageUrl('RoleSelect'))}
+              className="w-full py-3 text-gray-500 text-sm font-medium"
+            >
+              Skip
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,234 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { base44 } from '@/api/base44Client';
+import { motion } from 'framer-motion';
+import { ArrowLeft, Camera, Save, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+
+export default function EditProfile() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [profile, setProfile] = useState({
+    full_name: '',
+    email: '',
+    phone: '',
+    emergency_contact: {
+      name: '',
+      phone: '',
+      relation: ''
+    },
+    declared_status: 'employee'
+  });
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
+
+  const loadProfile = async () => {
+    try {
+      const user = await base44.auth.me();
+      const profiles = await base44.entities.UserProfile.filter({ user_id: user.id });
+      
+      if (profiles && profiles.length > 0) {
+        const userProfile = profiles[0];
+        setProfile({
+          full_name: user.full_name || '',
+          email: user.email || '',
+          phone: userProfile.phone || '',
+          emergency_contact: userProfile.emergency_contact || {
+            name: '',
+            phone: '',
+            relation: ''
+          },
+          declared_status: userProfile.declared_status || 'employee'
+        });
+      }
+    } catch (error) {
+      console.error('Error loading profile:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const user = await base44.auth.me();
+      
+      // Update user name
+      if (profile.full_name !== user.full_name) {
+        await base44.auth.updateMe({ full_name: profile.full_name });
+      }
+
+      // Update user profile
+      const profiles = await base44.entities.UserProfile.filter({ user_id: user.id });
+      if (profiles && profiles.length > 0) {
+        await base44.entities.UserProfile.update(profiles[0].id, {
+          phone: profile.phone,
+          emergency_contact: profile.emergency_contact,
+          declared_status: profile.declared_status
+        });
+      }
+
+      navigate(-1);
+    } catch (error) {
+      console.error('Error saving profile:', error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-[#ED6140] animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white px-4 py-4 flex items-center gap-4 sticky top-0 z-10">
+        <button
+          onClick={() => navigate(-1)}
+          className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center"
+        >
+          <ArrowLeft className="w-5 h-5 text-gray-700" />
+        </button>
+        <h1 className="text-xl font-bold text-gray-900">Personal Info</h1>
+      </div>
+
+      <div className="px-4 py-6 space-y-6">
+        {/* Avatar */}
+        <div className="flex flex-col items-center gap-3">
+          <div className="relative">
+            <div className="w-24 h-24 rounded-full bg-[#ED6140] flex items-center justify-center">
+              <span className="text-white font-bold text-3xl">
+                {profile.full_name[0] || 'U'}
+              </span>
+            </div>
+            <button className="absolute bottom-0 right-0 w-8 h-8 bg-[#297B87] rounded-full flex items-center justify-center">
+              <Camera className="w-4 h-4 text-white" />
+            </button>
+          </div>
+        </div>
+
+        {/* Basic Info */}
+        <div className="space-y-4">
+          <div>
+            <Label>Full Name</Label>
+            <Input
+              value={profile.full_name}
+              onChange={(e) => setProfile({ ...profile, full_name: e.target.value })}
+              placeholder="Enter your full name"
+              className="h-12 rounded-xl mt-2"
+            />
+          </div>
+
+          <div>
+            <Label>Email</Label>
+            <Input
+              value={profile.email}
+              disabled
+              className="h-12 rounded-xl mt-2 bg-gray-100"
+            />
+          </div>
+
+          <div>
+            <Label>Phone</Label>
+            <Input
+              value={profile.phone}
+              onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+              placeholder="+880 1712345678"
+              className="h-12 rounded-xl mt-2"
+            />
+          </div>
+
+          <div>
+            <Label>Status</Label>
+            <select
+              value={profile.declared_status}
+              onChange={(e) => setProfile({ ...profile, declared_status: e.target.value })}
+              className="w-full h-12 rounded-xl border border-gray-200 px-4 mt-2"
+            >
+              <option value="student">Student</option>
+              <option value="employee">Employee</option>
+              <option value="business">Business Owner</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Emergency Contact */}
+        <div className="space-y-4">
+          <h2 className="font-bold text-gray-900">Emergency Contact</h2>
+          
+          <div>
+            <Label>Contact Name</Label>
+            <Input
+              value={profile.emergency_contact.name}
+              onChange={(e) => setProfile({
+                ...profile,
+                emergency_contact: { ...profile.emergency_contact, name: e.target.value }
+              })}
+              placeholder="Enter contact name"
+              className="h-12 rounded-xl mt-2"
+            />
+          </div>
+
+          <div>
+            <Label>Contact Phone</Label>
+            <Input
+              value={profile.emergency_contact.phone}
+              onChange={(e) => setProfile({
+                ...profile,
+                emergency_contact: { ...profile.emergency_contact, phone: e.target.value }
+              })}
+              placeholder="+880 1712345678"
+              className="h-12 rounded-xl mt-2"
+            />
+          </div>
+
+          <div>
+            <Label>Relation</Label>
+            <Input
+              value={profile.emergency_contact.relation}
+              onChange={(e) => setProfile({
+                ...profile,
+                emergency_contact: { ...profile.emergency_contact, relation: e.target.value }
+              })}
+              placeholder="e.g., Father, Mother, Friend"
+              className="h-12 rounded-xl mt-2"
+            />
+          </div>
+        </div>
+
+        {/* Save Button */}
+        <Button
+          onClick={handleSave}
+          disabled={saving}
+          className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl font-semibold"
+        >
+          {saving ? (
+            <>
+              <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+              Saving...
+            </>
+          ) : (
+            <>
+              <Save className="w-5 h-5 mr-2" />
+              Save Changes
+            </>
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+}

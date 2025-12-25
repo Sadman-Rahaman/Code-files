@@ -1,0 +1,133 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { motion } from 'framer-motion';
+import { format } from 'date-fns';
+import { Search, MessageSquare } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import BottomNav from '@/components/common/BottomNav';
+
+export default function Messages() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Demo conversations
+  const conversations = [
+    {
+      id: '1',
+      name: 'Rahman Ahmed',
+      avatar: 'R',
+      lastMessage: 'Your booking has been approved! See you at the pickup point.',
+      time: new Date(Date.now() - 30 * 60 * 1000),
+      unread: 2,
+      bike: 'Yamaha FZS-FI V3',
+    },
+    {
+      id: '2',
+      name: 'Karim Hassan',
+      avatar: 'K',
+      lastMessage: 'Thanks for returning the bike on time!',
+      time: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+      unread: 0,
+      bike: 'Honda CB Shine',
+    },
+    {
+      id: '3',
+      name: 'MotoRent Support',
+      avatar: 'M',
+      lastMessage: 'Your verification has been completed successfully.',
+      time: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+      unread: 0,
+      bike: null,
+    },
+  ];
+
+  const filteredConversations = conversations.filter(conv =>
+    conv.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const formatTime = (date) => {
+    const now = new Date();
+    const diffDays = Math.floor((now - date) / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 0) {
+      return format(date, 'h:mm a');
+    } else if (diffDays === 1) {
+      return 'Yesterday';
+    } else if (diffDays < 7) {
+      return format(date, 'EEEE');
+    } else {
+      return format(date, 'MMM d');
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 pb-24">
+      {/* Header */}
+      <div className="bg-white px-4 pt-6 pb-4 sticky top-0 z-10">
+        <h1 className="text-2xl font-bold text-gray-900 mb-4 font-nunito">{t('messages')}</h1>
+        
+        {/* Search */}
+        <div className="relative">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <Input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search messages..."
+            className="h-12 pl-12 pr-4 rounded-2xl bg-gray-100 border-0"
+          />
+        </div>
+      </div>
+
+      {/* Conversations List */}
+      <div className="px-4 py-4">
+        {filteredConversations.length > 0 ? (
+          <div className="space-y-2">
+            {filteredConversations.map((conv, index) => (
+              <motion.button
+                key={conv.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.05 }}
+                onClick={() => navigate(createPageUrl('Chat') + `?id=${conv.id}`)}
+                className="w-full bg-white rounded-2xl p-4 text-left hover:bg-gray-50 transition-colors"
+              >
+                <div className="flex items-center gap-4">
+                  <div className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 ${
+                    conv.avatar === 'M' ? 'bg-[#ED6140]' : 'bg-[#297B87]'
+                  }`}>
+                    <span className="text-white font-bold text-lg">{conv.avatar}</span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-semibold text-gray-900">{conv.name}</h3>
+                      <span className="text-xs text-gray-400">{formatTime(conv.time)}</span>
+                    </div>
+                    {conv.bike && (
+                      <p className="text-xs text-[#ED6140] font-medium">{conv.bike}</p>
+                    )}
+                    <p className="text-sm text-gray-500 truncate mt-0.5">{conv.lastMessage}</p>
+                  </div>
+                  {conv.unread > 0 && (
+                    <div className="w-6 h-6 rounded-full bg-[#ED6140] flex items-center justify-center flex-shrink-0">
+                      <span className="text-white text-xs font-bold">{conv.unread}</span>
+                    </div>
+                  )}
+                </div>
+              </motion.button>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-12">
+            <MessageSquare className="w-12 h-12 text-gray-300 mx-auto mb-4" />
+            <p className="text-gray-500">No messages yet</p>
+          </div>
+        )}
+      </div>
+
+      <BottomNav />
+    </div>
+  );
+}

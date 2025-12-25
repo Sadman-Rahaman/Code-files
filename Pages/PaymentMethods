@@ -1,0 +1,234 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, Plus, CreditCard, Smartphone, Building2, Check, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+
+export default function PaymentMethods() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const [showAddMethod, setShowAddMethod] = useState(false);
+  const [selectedType, setSelectedType] = useState('bkash');
+  const [paymentMethods, setPaymentMethods] = useState([
+    { id: 1, type: 'bkash', number: '+880 1712345678', primary: true },
+  ]);
+
+  const paymentTypes = [
+    { id: 'bkash', name: 'bKash', icon: Smartphone, color: 'bg-pink-500' },
+    { id: 'nagad', name: 'Nagad', icon: Smartphone, color: 'bg-orange-500' },
+    { id: 'bank', name: 'Bank Account', icon: Building2, color: 'bg-blue-500' },
+  ];
+
+  const [formData, setFormData] = useState({
+    number: '',
+    accountName: '',
+    bankName: ''
+  });
+
+  const handleAddMethod = () => {
+    const newMethod = {
+      id: Date.now(),
+      type: selectedType,
+      number: formData.number,
+      accountName: formData.accountName,
+      bankName: formData.bankName,
+      primary: paymentMethods.length === 0
+    };
+    setPaymentMethods([...paymentMethods, newMethod]);
+    setShowAddMethod(false);
+    setFormData({ number: '', accountName: '', bankName: '' });
+  };
+
+  const handleSetPrimary = (id) => {
+    setPaymentMethods(paymentMethods.map(method => ({
+      ...method,
+      primary: method.id === id
+    })));
+  };
+
+  const handleRemove = (id) => {
+    setPaymentMethods(paymentMethods.filter(method => method.id !== id));
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white px-4 py-4 flex items-center gap-4 sticky top-0 z-10">
+        <button
+          onClick={() => navigate(-1)}
+          className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center"
+        >
+          <ArrowLeft className="w-5 h-5 text-gray-700" />
+        </button>
+        <h1 className="text-xl font-bold text-gray-900">Payment Methods</h1>
+      </div>
+
+      <div className="px-4 py-6 space-y-4">
+        {/* Saved Methods */}
+        {paymentMethods.map((method) => {
+          const type = paymentTypes.find(t => t.id === method.type);
+          const Icon = type?.icon || CreditCard;
+          
+          return (
+            <motion.div
+              key={method.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-white rounded-2xl p-4"
+            >
+              <div className="flex items-center gap-4">
+                <div className={`w-12 h-12 rounded-xl ${type?.color} flex items-center justify-center`}>
+                  <Icon className="w-6 h-6 text-white" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold text-gray-900">{type?.name}</p>
+                  <p className="text-sm text-gray-500">{method.number}</p>
+                  {method.bankName && (
+                    <p className="text-xs text-gray-400">{method.bankName}</p>
+                  )}
+                </div>
+                {method.primary && (
+                  <div className="px-3 py-1 bg-[#297B87]/10 rounded-lg">
+                    <span className="text-xs font-medium text-[#297B87]">Primary</span>
+                  </div>
+                )}
+              </div>
+              
+              <div className="flex gap-2 mt-4">
+                {!method.primary && (
+                  <Button
+                    onClick={() => handleSetPrimary(method.id)}
+                    size="sm"
+                    variant="outline"
+                    className="flex-1 rounded-xl"
+                  >
+                    <Check className="w-4 h-4 mr-1" />
+                    Set Primary
+                  </Button>
+                )}
+                <Button
+                  onClick={() => handleRemove(method.id)}
+                  size="sm"
+                  variant="outline"
+                  className="rounded-xl text-red-500 border-red-200"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            </motion.div>
+          );
+        })}
+
+        {/* Add Method Button */}
+        {!showAddMethod && (
+          <Button
+            onClick={() => setShowAddMethod(true)}
+            variant="outline"
+            className="w-full h-14 rounded-2xl border-dashed"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            Add Payment Method
+          </Button>
+        )}
+
+        {/* Add Method Form */}
+        <AnimatePresence>
+          {showAddMethod && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="bg-white rounded-2xl p-4 space-y-4"
+            >
+              <h3 className="font-semibold text-gray-900">Add New Method</h3>
+              
+              {/* Type Selection */}
+              <div className="flex gap-2">
+                {paymentTypes.map((type) => {
+                  const Icon = type.icon;
+                  return (
+                    <button
+                      key={type.id}
+                      onClick={() => setSelectedType(type.id)}
+                      className={`flex-1 p-3 rounded-xl border-2 transition-colors ${
+                        selectedType === type.id
+                          ? 'border-[#ED6140] bg-[#ED6140]/5'
+                          : 'border-gray-200'
+                      }`}
+                    >
+                      <Icon className="w-6 h-6 mx-auto mb-1 text-gray-700" />
+                      <p className="text-xs font-medium text-gray-700">{type.name}</p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Form Fields */}
+              {selectedType === 'bank' ? (
+                <>
+                  <div>
+                    <Label>Account Name</Label>
+                    <Input
+                      value={formData.accountName}
+                      onChange={(e) => setFormData({ ...formData, accountName: e.target.value })}
+                      placeholder="Enter account holder name"
+                      className="h-12 rounded-xl mt-2"
+                    />
+                  </div>
+                  <div>
+                    <Label>Bank Name</Label>
+                    <Input
+                      value={formData.bankName}
+                      onChange={(e) => setFormData({ ...formData, bankName: e.target.value })}
+                      placeholder="Enter bank name"
+                      className="h-12 rounded-xl mt-2"
+                    />
+                  </div>
+                  <div>
+                    <Label>Account Number</Label>
+                    <Input
+                      value={formData.number}
+                      onChange={(e) => setFormData({ ...formData, number: e.target.value })}
+                      placeholder="Enter account number"
+                      className="h-12 rounded-xl mt-2"
+                    />
+                  </div>
+                </>
+              ) : (
+                <div>
+                  <Label>Phone Number</Label>
+                  <Input
+                    value={formData.number}
+                    onChange={(e) => setFormData({ ...formData, number: e.target.value })}
+                    placeholder="+880 1712345678"
+                    className="h-12 rounded-xl mt-2"
+                  />
+                </div>
+              )}
+
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => setShowAddMethod(false)}
+                  variant="outline"
+                  className="flex-1 h-12 rounded-xl"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleAddMethod}
+                  disabled={!formData.number}
+                  className="flex-1 h-12 bg-[#ED6140] hover:bg-[#d55638] rounded-xl"
+                >
+                  Add Method
+                </Button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}

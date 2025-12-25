@@ -1,0 +1,118 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { ArrowLeft, Bell, MessageSquare, DollarSign, Star, Calendar } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+
+export default function Notifications() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+
+  const [settings, setSettings] = useState({
+    bookingUpdates: true,
+    messages: true,
+    payments: true,
+    reviews: false,
+    reminders: true,
+    marketing: false,
+  });
+
+  const notificationTypes = [
+    {
+      id: 'bookingUpdates',
+      icon: Calendar,
+      title: 'Booking Updates',
+      description: 'Get notified about booking requests and changes',
+      color: 'bg-blue-500',
+    },
+    {
+      id: 'messages',
+      icon: MessageSquare,
+      title: 'Messages',
+      description: 'Receive notifications for new messages',
+      color: 'bg-green-500',
+    },
+    {
+      id: 'payments',
+      icon: DollarSign,
+      title: 'Payments',
+      description: 'Payment confirmations and reminders',
+      color: 'bg-amber-500',
+    },
+    {
+      id: 'reviews',
+      icon: Star,
+      title: 'Reviews & Ratings',
+      description: 'When someone reviews you or your bike',
+      color: 'bg-purple-500',
+    },
+    {
+      id: 'reminders',
+      icon: Bell,
+      title: 'Ride Reminders',
+      description: 'Reminders about upcoming rides and returns',
+      color: 'bg-[#ED6140]',
+    },
+    {
+      id: 'marketing',
+      icon: Bell,
+      title: 'Promotions & Tips',
+      description: 'Special offers and riding tips',
+      color: 'bg-[#297B87]',
+    },
+  ];
+
+  const handleToggle = (id) => {
+    setSettings({ ...settings, [id]: !settings[id] });
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white px-4 py-4 flex items-center gap-4 sticky top-0 z-10">
+        <button
+          onClick={() => navigate(-1)}
+          className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center"
+        >
+          <ArrowLeft className="w-5 h-5 text-gray-700" />
+        </button>
+        <h1 className="text-xl font-bold text-gray-900">Notifications</h1>
+      </div>
+
+      <div className="px-4 py-6">
+        <div className="bg-white rounded-2xl overflow-hidden">
+          {notificationTypes.map((type, index) => {
+            const Icon = type.icon;
+            return (
+              <div
+                key={type.id}
+                className={`flex items-center gap-4 p-4 ${
+                  index !== notificationTypes.length - 1 ? 'border-b border-gray-100' : ''
+                }`}
+              >
+                <div className={`w-12 h-12 rounded-xl ${type.color} flex items-center justify-center flex-shrink-0`}>
+                  <Icon className="w-6 h-6 text-white" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold text-gray-900">{type.title}</p>
+                  <p className="text-sm text-gray-500">{type.description}</p>
+                </div>
+                <Switch
+                  checked={settings[type.id]}
+                  onCheckedChange={() => handleToggle(type.id)}
+                />
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-6 bg-blue-50 rounded-2xl p-4">
+          <p className="text-sm text-gray-700">
+            <strong>Note:</strong> Push notifications require permission from your device settings. 
+            Make sure notifications are enabled for MotoRent.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,193 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { ArrowLeft, FileText, Shield, Eye } from 'lucide-react';
+
+export default function Terms() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const [activeTab, setActiveTab] = useState('terms');
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white px-4 py-4 sticky top-0 z-10">
+        <div className="flex items-center gap-4 mb-4">
+          <button
+            onClick={() => navigate(-1)}
+            className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center"
+          >
+            <ArrowLeft className="w-5 h-5 text-gray-700" />
+          </button>
+          <h1 className="text-xl font-bold text-gray-900">Legal</h1>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex gap-2">
+          <button
+            onClick={() => setActiveTab('terms')}
+            className={`flex-1 py-3 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 ${
+              activeTab === 'terms'
+                ? 'bg-[#297B87] text-white'
+                : 'bg-gray-100 text-gray-600'
+            }`}
+          >
+            <FileText className="w-4 h-4" />
+            Terms
+          </button>
+          <button
+            onClick={() => setActiveTab('privacy')}
+            className={`flex-1 py-3 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 ${
+              activeTab === 'privacy'
+                ? 'bg-[#297B87] text-white'
+                : 'bg-gray-100 text-gray-600'
+            }`}
+          >
+            <Shield className="w-4 h-4" />
+            Privacy
+          </button>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="px-4 py-6">
+        <div className="bg-white rounded-2xl p-6 space-y-6">
+          {activeTab === 'terms' ? (
+            <>
+              <div>
+                <h2 className="text-lg font-bold text-gray-900 mb-3">Terms of Service</h2>
+                <p className="text-sm text-gray-600 mb-4">Last updated: December 2024</p>
+              </div>
+
+              <div className="space-y-4">
+                <section>
+                  <h3 className="font-semibold text-gray-900 mb-2">1. Acceptance of Terms</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    By accessing and using MotoRent, you accept and agree to be bound by the terms 
+                    and provision of this agreement. If you do not agree to abide by the terms of 
+                    this agreement, you are not authorized to use or access this service.
+                  </p>
+                </section>
+
+                <section>
+                  <h3 className="font-semibold text-gray-900 mb-2">2. User Responsibilities</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    Users must be at least 18 years old and possess a valid driving license. 
+                    You are responsible for maintaining the confidentiality of your account and 
+                    for all activities that occur under your account.
+                  </p>
+                </section>
+
+                <section>
+                  <h3 className="font-semibold text-gray-900 mb-2">3. Rental Terms</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    Renters must return the bike on time and in the same condition as received. 
+                    Any damages or late returns may result in additional charges. Owners must 
+                    ensure their bikes are in safe working condition before listing.
+                  </p>
+                </section>
+
+                <section>
+                  <h3 className="font-semibold text-gray-900 mb-2">4. Payment & Fees</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    MotoRent charges a service fee for each transaction. Payment terms are agreed 
+                    upon between renters and owners. All payments must be made through the platform 
+                    for security and record-keeping purposes.
+                  </p>
+                </section>
+
+                <section>
+                  <h3 className="font-semibold text-gray-900 mb-2">5. Insurance & Liability</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    Users are responsible for obtaining appropriate insurance coverage. MotoRent 
+                    is not liable for accidents, damages, or injuries that occur during rentals. 
+                    Users agree to hold MotoRent harmless from any claims.
+                  </p>
+                </section>
+
+                <section>
+                  <h3 className="font-semibold text-gray-900 mb-2">6. Prohibited Activities</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    Users must not use bikes for illegal activities, racing, or off-road use unless 
+                    specified. Subletting or transferring rentals to third parties is prohibited. 
+                    Any violation may result in account suspension.
+                  </p>
+                </section>
+              </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <h2 className="text-lg font-bold text-gray-900 mb-3">Privacy Policy</h2>
+                <p className="text-sm text-gray-600 mb-4">Last updated: December 2024</p>
+              </div>
+
+              <div className="space-y-4">
+                <section>
+                  <h3 className="font-semibold text-gray-900 mb-2">1. Information We Collect</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    We collect information you provide directly to us, including name, email, 
+                    phone number, driving license details, and payment information. We also 
+                    collect location data when you use our services.
+                  </p>
+                </section>
+
+                <section>
+                  <h3 className="font-semibold text-gray-900 mb-2">2. How We Use Your Information</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    Your information is used to provide and improve our services, process 
+                    transactions, send notifications, verify identity, and ensure safety. 
+                    We may also use data for analytics and marketing purposes.
+                  </p>
+                </section>
+
+                <section>
+                  <h3 className="font-semibold text-gray-900 mb-2">3. Information Sharing</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    We share information between renters and owners to facilitate bookings. 
+                    We may also share data with service providers, payment processors, and 
+                    law enforcement when required. We do not sell your personal information.
+                  </p>
+                </section>
+
+                <section>
+                  <h3 className="font-semibold text-gray-900 mb-2">4. Data Security</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    We implement security measures to protect your information, including 
+                    encryption and secure servers. However, no method of transmission over 
+                    the internet is 100% secure, and we cannot guarantee absolute security.
+                  </p>
+                </section>
+
+                <section>
+                  <h3 className="font-semibold text-gray-900 mb-2">5. Your Rights</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    You have the right to access, update, or delete your personal information. 
+                    You can also opt-out of marketing communications and request data portability. 
+                    Contact us to exercise these rights.
+                  </p>
+                </section>
+
+                <section>
+                  <h3 className="font-semibold text-gray-900 mb-2">6. Cookies & Tracking</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    We use cookies and similar technologies to enhance user experience, analyze 
+                    usage patterns, and deliver personalized content. You can control cookie 
+                    settings through your browser.
+                  </p>
+                </section>
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="mt-6 bg-gray-100 rounded-2xl p-4 flex items-start gap-3">
+          <Eye className="w-5 h-5 text-gray-500 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-gray-600">
+            If you have questions about these policies, please contact our support team.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

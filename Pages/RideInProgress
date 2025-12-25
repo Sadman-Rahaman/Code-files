@@ -1,0 +1,160 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { motion } from 'framer-motion';
+import { 
+  Clock, 
+  AlertTriangle,
+  Phone,
+  MessageSquare,
+  Plus,
+  MapPin,
+  ChevronRight,
+  Bike
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import SafetyTip from '@/components/common/SafetyTip';
+
+export default function RideInProgress() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const totalSeconds = 2 * 60 * 60; // 2 hours booked
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setElapsedSeconds(prev => prev + 1);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const formatTime = (seconds) => {
+    const hrs = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const remainingSeconds = Math.max(0, totalSeconds - elapsedSeconds);
+  const progress = (elapsedSeconds / totalSeconds) * 100;
+
+  const bike = {
+    model: 'Yamaha FZS-FI V3',
+    image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=200',
+    owner: 'Rahman Ahmed',
+    returnLocation: 'Gulshan Pickup Hub - Gate 3',
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-[#ED6140] to-[#d55638] flex flex-col">
+      {/* Header */}
+      <div className="px-4 pt-6 pb-8 text-white">
+        <p className="text-white/80 text-sm mb-1">{t('ride_in_progress')}</p>
+        <h1 className="text-2xl font-bold font-nunito">{bike.model}</h1>
+      </div>
+
+      {/* Timer Card */}
+      <div className="flex-1 bg-white rounded-t-3xl px-4 pt-8 pb-24">
+        <div className="text-center mb-8">
+          <motion.div
+            className="w-48 h-48 mx-auto rounded-full border-8 border-gray-100 flex items-center justify-center relative"
+            initial={{ scale: 0.9 }}
+            animate={{ scale: 1 }}
+          >
+            {/* Progress Ring */}
+            <svg className="absolute inset-0 w-full h-full -rotate-90">
+              <circle
+                cx="50%"
+                cy="50%"
+                r="45%"
+                fill="none"
+                stroke="#ED6140"
+                strokeWidth="8"
+                strokeLinecap="round"
+                strokeDasharray={`${progress * 2.83} 283`}
+                className="transition-all duration-1000"
+              />
+            </svg>
+            <div className="text-center z-10">
+              <p className="text-4xl font-bold text-gray-900 font-mono">
+                {formatTime(elapsedSeconds)}
+              </p>
+              <p className="text-sm text-gray-500 mt-1">Elapsed Time</p>
+            </div>
+          </motion.div>
+
+          <div className="mt-6 p-4 bg-gray-50 rounded-2xl">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-500">{t('time_remaining')}</p>
+                <p className="text-2xl font-bold text-[#297B87]">{formatTime(remainingSeconds)}</p>
+              </div>
+              <div className="w-px h-12 bg-gray-200" />
+              <div>
+                <p className="text-sm text-gray-500">Booked Duration</p>
+                <p className="text-2xl font-bold text-gray-900">2 hrs</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="grid grid-cols-2 gap-3 mb-6">
+          <button className="flex items-center gap-3 p-4 bg-gray-50 rounded-2xl hover:bg-gray-100 transition-colors">
+            <div className="w-10 h-10 rounded-xl bg-[#297B87]/10 flex items-center justify-center">
+              <Plus className="w-5 h-5 text-[#297B87]" />
+            </div>
+            <span className="font-medium text-gray-900">{t('extend_ride')}</span>
+          </button>
+          <button 
+            onClick={() => navigate(createPageUrl('Support'))}
+            className="flex items-center gap-3 p-4 bg-gray-50 rounded-2xl hover:bg-gray-100 transition-colors"
+          >
+            <div className="w-10 h-10 rounded-xl bg-[#ED6140]/10 flex items-center justify-center">
+              <MessageSquare className="w-5 h-5 text-[#ED6140]" />
+            </div>
+            <span className="font-medium text-gray-900">{t('support')}</span>
+          </button>
+        </div>
+
+        {/* Return Location */}
+        <div className="p-4 bg-teal-50 rounded-2xl mb-6">
+          <p className="text-sm text-[#297B87] font-medium mb-1">Return Location</p>
+          <div className="flex items-center gap-2">
+            <MapPin className="w-5 h-5 text-[#297B87]" />
+            <span className="font-semibold text-gray-900">{bike.returnLocation}</span>
+          </div>
+        </div>
+
+        {/* Emergency */}
+        <button 
+          onClick={() => navigate(createPageUrl('Emergency'))}
+          className="w-full flex items-center gap-4 p-4 bg-red-50 rounded-2xl mb-6"
+        >
+          <div className="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center">
+            <AlertTriangle className="w-6 h-6 text-red-500" />
+          </div>
+          <div className="flex-1 text-left">
+            <h3 className="font-semibold text-red-700">{t('emergency')}</h3>
+            <p className="text-sm text-red-600">Report accident or breakdown</p>
+          </div>
+          <ChevronRight className="w-5 h-5 text-red-400" />
+        </button>
+
+        <SafetyTip />
+      </div>
+
+      {/* End Ride Button */}
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100">
+        <Button
+          onClick={() => navigate(createPageUrl('ReturnBike'))}
+          className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl text-base font-semibold"
+        >
+          {t('end_ride')}
+          <ChevronRight className="w-5 h-5 ml-2" />
+        </Button>
+      </div>
+    </div>
+  );
+}

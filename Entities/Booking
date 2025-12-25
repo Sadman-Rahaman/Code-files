@@ -1,0 +1,171 @@
+{
+  "name": "Booking",
+  "type": "object",
+  "properties": {
+    "bike_id": {
+      "type": "string"
+    },
+    "bike_model": {
+      "type": "string"
+    },
+    "bike_image": {
+      "type": "string"
+    },
+    "renter_id": {
+      "type": "string"
+    },
+    "renter_name": {
+      "type": "string"
+    },
+    "renter_phone": {
+      "type": "string"
+    },
+    "renter_trust_score": {
+      "type": "number"
+    },
+    "owner_id": {
+      "type": "string"
+    },
+    "owner_name": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "declined",
+        "in_progress",
+        "completed",
+        "cancelled"
+      ],
+      "default": "pending"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_type": {
+      "type": "string",
+      "enum": [
+        "hourly",
+        "daily",
+        "weekly"
+      ]
+    },
+    "duration_value": {
+      "type": "number"
+    },
+    "pickup_method": {
+      "type": "string",
+      "enum": [
+        "pickup_point",
+        "meet_owner"
+      ]
+    },
+    "pickup_location": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        }
+      }
+    },
+    "total_amount": {
+      "type": "number"
+    },
+    "payment_method": {
+      "type": "string",
+      "enum": [
+        "bkash",
+        "nagad",
+        "bank",
+        "cash"
+      ]
+    },
+    "payment_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "paid",
+        "failed"
+      ],
+      "default": "pending"
+    },
+    "decline_reason": {
+      "type": "string"
+    },
+    "pickup_checklist": {
+      "type": "object",
+      "properties": {
+        "helmet_received": {
+          "type": "boolean"
+        },
+        "documents_verified": {
+          "type": "boolean"
+        },
+        "condition_photos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fuel_level": {
+          "type": "string"
+        },
+        "odometer": {
+          "type": "number"
+        }
+      }
+    },
+    "return_checklist": {
+      "type": "object",
+      "properties": {
+        "condition_photos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fuel_level": {
+          "type": "string"
+        },
+        "odometer": {
+          "type": "number"
+        },
+        "damage_report": {
+          "type": "string"
+        }
+      }
+    },
+    "renter_rating": {
+      "type": "number"
+    },
+    "owner_rating": {
+      "type": "number"
+    },
+    "invoice_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "bike_id",
+    "renter_id",
+    "owner_id",
+    "start_date",
+    "end_date"
+  ]
+}

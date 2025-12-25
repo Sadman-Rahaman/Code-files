@@ -1,0 +1,211 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { motion } from 'framer-motion';
+import { 
+  ChevronLeft, 
+  Shield,
+  CreditCard,
+  Car,
+  User,
+  Phone,
+  CheckCircle2,
+  Circle,
+  HelpCircle,
+  ChevronRight,
+  Award,
+  Star,
+  Clock
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import TrustScoreBadge from '@/components/common/TrustScoreBadge';
+
+const scoreFactors = [
+  {
+    id: 'kyc',
+    icon: CreditCard,
+    title: 'KYC Verification',
+    points: '+20 pts',
+    completed: true,
+    items: ['NID Card', 'Driving License', 'Selfie'],
+  },
+  {
+    id: 'rentals',
+    icon: Car,
+    title: 'Rental History',
+    points: '+25 pts',
+    completed: true,
+    items: ['8 completed rides', '100% on-time returns'],
+  },
+  {
+    id: 'ratings',
+    icon: Star,
+    title: 'Owner Ratings',
+    points: '+15 pts',
+    completed: true,
+    items: ['4.8 average rating', '8 reviews received'],
+  },
+  {
+    id: 'profile',
+    icon: User,
+    title: 'Profile Completeness',
+    points: '+10 pts',
+    completed: true,
+    items: ['Photo added', 'Bio completed'],
+  },
+  {
+    id: 'emergency',
+    icon: Phone,
+    title: 'Emergency Contact',
+    points: '+5 pts',
+    completed: false,
+    items: ['Add emergency contact details'],
+  },
+  {
+    id: 'quiz',
+    icon: Award,
+    title: 'Safety Quiz',
+    points: '+5 pts',
+    completed: false,
+    items: ['Complete road safety quiz'],
+  },
+];
+
+export default function TrustScore() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+
+  const currentScore = 72;
+  const maxScore = 100;
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Header */}
+      <div className="flex items-center gap-4 px-4 pt-6 pb-4">
+        <button
+          onClick={() => navigate(-1)}
+          className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center"
+        >
+          <ChevronLeft className="w-5 h-5 text-gray-600" />
+        </button>
+        <h1 className="text-xl font-bold text-gray-900 font-nunito">{t('trust_score')}</h1>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-4 pb-8">
+        {/* Score Circle */}
+        <div className="flex flex-col items-center py-8">
+          <div className="relative w-40 h-40">
+            <svg className="w-full h-full -rotate-90">
+              <circle
+                cx="50%"
+                cy="50%"
+                r="45%"
+                fill="none"
+                stroke="#F3F4F6"
+                strokeWidth="12"
+              />
+              <circle
+                cx="50%"
+                cy="50%"
+                r="45%"
+                fill="none"
+                stroke="#297B87"
+                strokeWidth="12"
+                strokeLinecap="round"
+                strokeDasharray={`${currentScore * 2.83} 283`}
+                className="transition-all duration-1000"
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-4xl font-bold text-gray-900">{currentScore}</span>
+              <span className="text-sm text-gray-500">out of {maxScore}</span>
+            </div>
+          </div>
+          <TrustScoreBadge score={currentScore} size="lg" className="mt-4" />
+        </div>
+
+        {/* How it's calculated */}
+        <div className="mb-6">
+          <button
+            className="w-full flex items-center justify-between p-4 bg-teal-50 rounded-2xl"
+          >
+            <div className="flex items-center gap-3">
+              <HelpCircle className="w-5 h-5 text-[#297B87]" />
+              <span className="font-medium text-[#297B87]">{t('how_calculated')}</span>
+            </div>
+            <ChevronRight className="w-5 h-5 text-[#297B87]" />
+          </button>
+        </div>
+
+        {/* Score Factors */}
+        <div className="space-y-4">
+          <h2 className="font-bold text-gray-900">{t('boost_score')}</h2>
+          
+          {scoreFactors.map((factor, index) => {
+            const Icon = factor.icon;
+            return (
+              <motion.div
+                key={factor.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.05 }}
+                className={`p-4 rounded-2xl border-2 ${
+                  factor.completed 
+                    ? 'border-[#297B87]/20 bg-teal-50/50' 
+                    : 'border-gray-100'
+                }`}
+              >
+                <div className="flex items-start gap-4">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+                    factor.completed ? 'bg-[#297B87]' : 'bg-gray-100'
+                  }`}>
+                    {factor.completed ? (
+                      <CheckCircle2 className="w-6 h-6 text-white" />
+                    ) : (
+                      <Icon className="w-6 h-6 text-gray-400" />
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between">
+                      <h3 className={`font-semibold ${
+                        factor.completed ? 'text-[#297B87]' : 'text-gray-900'
+                      }`}>
+                        {factor.title}
+                      </h3>
+                      <span className={`text-sm font-medium ${
+                        factor.completed ? 'text-[#297B87]' : 'text-[#ED6140]'
+                      }`}>
+                        {factor.points}
+                      </span>
+                    </div>
+                    <div className="mt-2 space-y-1">
+                      {factor.items.map((item, i) => (
+                        <div key={i} className="flex items-center gap-2 text-sm text-gray-500">
+                          {factor.completed ? (
+                            <CheckCircle2 className="w-4 h-4 text-[#297B87]" />
+                          ) : (
+                            <Circle className="w-4 h-4 text-gray-300" />
+                          )}
+                          {item}
+                        </div>
+                      ))}
+                    </div>
+                    {!factor.completed && (
+                      <Button
+                        size="sm"
+                        className="mt-3 rounded-xl bg-[#ED6140] hover:bg-[#d55638]"
+                      >
+                        Complete Now
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

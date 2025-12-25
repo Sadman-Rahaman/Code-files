@@ -1,0 +1,378 @@
+import React, { createContext, useContext, useState, useEffect } from 'react';
+
+const LanguageContext = createContext();
+
+const translations = {
+  en: {
+    // General
+    app_name: "MotoRent",
+    continue: "Continue",
+    cancel: "Cancel",
+    confirm: "Confirm",
+    save: "Save",
+    back: "Back",
+    next: "Next",
+    submit: "Submit",
+    loading: "Loading...",
+    error: "Error",
+    success: "Success",
+    retry: "Retry",
+    search: "Search",
+    filter: "Filter",
+    sort: "Sort",
+    view_all: "View All",
+    see_more: "See More",
+    
+    // Auth & Onboarding
+    welcome: "Welcome to MotoRent",
+    tagline: "Rent bikes easily, ride freely",
+    get_started: "Get Started",
+    phone_number: "Phone Number",
+    enter_otp: "Enter OTP",
+    verify: "Verify",
+    resend_otp: "Resend OTP",
+    
+    // Role Selection
+    choose_role: "How would you like to use MotoRent?",
+    continue_as_renter: "Continue as Renter",
+    continue_as_owner: "Continue as Owner",
+    renter_desc: "Find and rent motorcycles near you",
+    owner_desc: "List your bike and earn money",
+    switch_to_owner: "Switch to Owner",
+    switch_to_renter: "Switch to Renter",
+    
+    // Navigation - Renter
+    map: "Map",
+    explore: "Explore",
+    bookings: "Bookings",
+    messages: "Messages",
+    profile: "Profile",
+    
+    // Navigation - Owner
+    dashboard: "Dashboard",
+    listings: "Listings",
+    requests: "Requests",
+    earnings: "Earnings",
+    
+    // KYC
+    kyc_title: "Verify Your Identity",
+    kyc_subtitle: "Complete verification to start renting",
+    nid_card: "NID Card",
+    driving_license: "Driving License",
+    selfie: "Selfie Verification",
+    upload: "Upload",
+    take_photo: "Take Photo",
+    verification_pending: "Verification Pending",
+    verification_approved: "Verified",
+    verification_rejected: "Rejected",
+    
+    // Map & Search
+    search_location: "Search location...",
+    nearby_bikes: "Nearby Bikes",
+    available: "Available",
+    not_available: "Not Available",
+    km_away: "km away",
+    
+    // Filters
+    price_range: "Price Range",
+    distance: "Distance",
+    bike_type: "Bike Type",
+    rating: "Rating",
+    pickup_method: "Pickup Method",
+    pickup_point: "Pickup Point",
+    meet_owner: "Meet Owner",
+    instant: "Instant",
+    scheduled: "Scheduled",
+    commuter: "Commuter",
+    scooter: "Scooter",
+    sport: "Sport",
+    cruiser: "Cruiser",
+    
+    // Bike Details
+    per_hour: "/hour",
+    per_day: "/day",
+    per_week: "/week",
+    reviews: "Reviews",
+    features: "Features",
+    owner_info: "Owner Info",
+    response_time: "Response Time",
+    book_now: "Book Now",
+    
+    // Booking
+    select_dates: "Select Dates",
+    select_duration: "Select Duration",
+    start_date: "Start Date",
+    end_date: "End Date",
+    hours: "Hours",
+    days: "Days",
+    weeks: "Weeks",
+    total: "Total",
+    request_booking: "Request Booking",
+    booking_submitted: "Booking Request Submitted",
+    waiting_approval: "Waiting for owner approval",
+    booking_approved: "Booking Approved!",
+    booking_declined: "Booking Declined",
+    
+    // Payment
+    payment_method: "Payment Method",
+    pay_now: "Pay Now",
+    pay_at_pickup: "Pay at Pickup",
+    payment_success: "Payment Successful",
+    payment_failed: "Payment Failed",
+    
+    // Pickup
+    pickup_navigation: "Navigate to Pickup",
+    eta: "ETA",
+    distance_label: "Distance",
+    start_navigation: "Start Navigation",
+    arrived: "I've Arrived",
+    pickup_checklist: "Pickup Checklist",
+    
+    // Ride
+    ride_in_progress: "Ride in Progress",
+    time_remaining: "Time Remaining",
+    extend_ride: "Extend Ride",
+    end_ride: "End Ride",
+    emergency: "Emergency",
+    support: "Support",
+    
+    // Return
+    return_bike: "Return Bike",
+    condition_photos: "Condition Photos",
+    
+    // Trust Score
+    trust_score: "Trust Score",
+    trusted: "Trusted",
+    standard: "Standard",
+    needs_verification: "Needs Verification",
+    boost_score: "Boost Your Score",
+    how_calculated: "How is this calculated?",
+    
+    // Owner
+    create_listing: "Create Listing",
+    edit_listing: "Edit Listing",
+    pause_listing: "Pause Listing",
+    active_listings: "Active Listings",
+    pending_requests: "Pending Requests",
+    approve: "Approve",
+    decline: "Decline",
+    total_earnings: "Total Earnings",
+    pending_payout: "Pending Payout",
+    
+    // Safety Tips
+    safety_tip: "Safety Tip",
+    helmet_reminder: "Always wear a helmet while riding",
+    speed_limit: "Follow speed limits for your safety",
+    follow_signals: "Always follow traffic signals",
+    no_phone: "Do not use phone while riding",
+    
+    // Areas
+    gulshan: "Gulshan",
+    mirpur: "Mirpur",
+    dhanmondi: "Dhanmondi",
+    uttara: "Uttara",
+    mohammadpur: "Mohammadpur",
+    banani: "Banani",
+    motijheel: "Motijheel",
+  },
+  bn: {
+    // General
+    app_name: "মোটোরেন্ট",
+    continue: "চালিয়ে যান",
+    cancel: "বাতিল",
+    confirm: "নিশ্চিত করুন",
+    save: "সংরক্ষণ",
+    back: "পিছনে",
+    next: "পরবর্তী",
+    submit: "জমা দিন",
+    loading: "লোড হচ্ছে...",
+    error: "ত্রুটি",
+    success: "সফল",
+    retry: "আবার চেষ্টা করুন",
+    search: "খুঁজুন",
+    filter: "ফিল্টার",
+    sort: "সাজান",
+    view_all: "সব দেখুন",
+    see_more: "আরো দেখুন",
+    
+    // Auth & Onboarding
+    welcome: "মোটোরেন্টে স্বাগতম",
+    tagline: "সহজে বাইক ভাড়া করুন, স্বাধীনভাবে চালান",
+    get_started: "শুরু করুন",
+    phone_number: "ফোন নম্বর",
+    enter_otp: "OTP প্রবেশ করুন",
+    verify: "যাচাই করুন",
+    resend_otp: "OTP পুনরায় পাঠান",
+    
+    // Role Selection
+    choose_role: "আপনি কিভাবে মোটোরেন্ট ব্যবহার করতে চান?",
+    continue_as_renter: "ভাড়াটে হিসেবে চালিয়ে যান",
+    continue_as_owner: "মালিক হিসেবে চালিয়ে যান",
+    renter_desc: "কাছাকাছি মোটরসাইকেল খুঁজুন এবং ভাড়া নিন",
+    owner_desc: "আপনার বাইক তালিকাভুক্ত করুন এবং আয় করুন",
+    switch_to_owner: "মালিক মোডে যান",
+    switch_to_renter: "ভাড়াটে মোডে যান",
+    
+    // Navigation - Renter
+    map: "ম্যাপ",
+    explore: "অন্বেষণ",
+    bookings: "বুকিং",
+    messages: "বার্তা",
+    profile: "প্রোফাইল",
+    
+    // Navigation - Owner
+    dashboard: "ড্যাশবোর্ড",
+    listings: "তালিকা",
+    requests: "অনুরোধ",
+    earnings: "আয়",
+    
+    // KYC
+    kyc_title: "পরিচয় যাচাই করুন",
+    kyc_subtitle: "ভাড়া শুরু করতে যাচাই সম্পূর্ণ করুন",
+    nid_card: "NID কার্ড",
+    driving_license: "ড্রাইভিং লাইসেন্স",
+    selfie: "সেলফি যাচাই",
+    upload: "আপলোড",
+    take_photo: "ছবি তুলুন",
+    verification_pending: "যাচাই অপেক্ষমাণ",
+    verification_approved: "যাচাইকৃত",
+    verification_rejected: "প্রত্যাখ্যাত",
+    
+    // Map & Search
+    search_location: "স্থান খুঁজুন...",
+    nearby_bikes: "কাছাকাছি বাইক",
+    available: "উপলব্ধ",
+    not_available: "অনুপলব্ধ",
+    km_away: "কিমি দূরে",
+    
+    // Filters
+    price_range: "মূল্য সীমা",
+    distance: "দূরত্ব",
+    bike_type: "বাইকের ধরন",
+    rating: "রেটিং",
+    pickup_method: "পিকআপ পদ্ধতি",
+    pickup_point: "পিকআপ পয়েন্ট",
+    meet_owner: "মালিকের সাথে দেখা",
+    instant: "তাৎক্ষণিক",
+    scheduled: "নির্ধারিত",
+    commuter: "কমিউটার",
+    scooter: "স্কুটার",
+    sport: "স্পোর্ট",
+    cruiser: "ক্রুজার",
+    
+    // Bike Details
+    per_hour: "/ঘণ্টা",
+    per_day: "/দিন",
+    per_week: "/সপ্তাহ",
+    reviews: "রিভিউ",
+    features: "বৈশিষ্ট্য",
+    owner_info: "মালিকের তথ্য",
+    response_time: "প্রতিক্রিয়া সময়",
+    book_now: "এখনই বুক করুন",
+    
+    // Booking
+    select_dates: "তারিখ নির্বাচন করুন",
+    select_duration: "সময়কাল নির্বাচন করুন",
+    start_date: "শুরুর তারিখ",
+    end_date: "শেষের তারিখ",
+    hours: "ঘণ্টা",
+    days: "দিন",
+    weeks: "সপ্তাহ",
+    total: "মোট",
+    request_booking: "বুকিং অনুরোধ করুন",
+    booking_submitted: "বুকিং অনুরোধ জমা হয়েছে",
+    waiting_approval: "মালিকের অনুমোদনের অপেক্ষায়",
+    booking_approved: "বুকিং অনুমোদিত!",
+    booking_declined: "বুকিং প্রত্যাখ্যাত",
+    
+    // Payment
+    payment_method: "পেমেন্ট পদ্ধতি",
+    pay_now: "এখনই পেমেন্ট করুন",
+    pay_at_pickup: "পিকআপে পেমেন্ট করুন",
+    payment_success: "পেমেন্ট সফল",
+    payment_failed: "পেমেন্ট ব্যর্থ",
+    
+    // Pickup
+    pickup_navigation: "পিকআপে নেভিগেট করুন",
+    eta: "আনুমানিক সময়",
+    distance_label: "দূরত্ব",
+    start_navigation: "নেভিগেশন শুরু করুন",
+    arrived: "আমি পৌঁছেছি",
+    pickup_checklist: "পিকআপ চেকলিস্ট",
+    
+    // Ride
+    ride_in_progress: "রাইড চলছে",
+    time_remaining: "বাকি সময়",
+    extend_ride: "রাইড বাড়ান",
+    end_ride: "রাইড শেষ করুন",
+    emergency: "জরুরি",
+    support: "সাহায্য",
+    
+    // Return
+    return_bike: "বাইক ফেরত দিন",
+    condition_photos: "অবস্থার ছবি",
+    
+    // Trust Score
+    trust_score: "ট্রাস্ট স্কোর",
+    trusted: "বিশ্বস্ত",
+    standard: "স্ট্যান্ডার্ড",
+    needs_verification: "যাচাই প্রয়োজন",
+    boost_score: "স্কোর বাড়ান",
+    how_calculated: "এটি কিভাবে গণনা করা হয়?",
+    
+    // Owner
+    create_listing: "তালিকা তৈরি করুন",
+    edit_listing: "তালিকা সম্পাদনা",
+    pause_listing: "তালিকা বিরতি",
+    active_listings: "সক্রিয় তালিকা",
+    pending_requests: "অপেক্ষমাণ অনুরোধ",
+    approve: "অনুমোদন",
+    decline: "প্রত্যাখ্যান",
+    total_earnings: "মোট আয়",
+    pending_payout: "অপেক্ষমাণ পেআউট",
+    
+    // Safety Tips
+    safety_tip: "নিরাপত্তা টিপস",
+    helmet_reminder: "রাইড করার সময় সবসময় হেলমেট পরুন",
+    speed_limit: "আপনার নিরাপত্তার জন্য গতিসীমা মেনে চলুন",
+    follow_signals: "সবসময় ট্রাফিক সিগন্যাল মেনে চলুন",
+    no_phone: "রাইড করার সময় ফোন ব্যবহার করবেন না",
+    
+    // Areas
+    gulshan: "গুলশান",
+    mirpur: "মিরপুর",
+    dhanmondi: "ধানমন্ডি",
+    uttara: "উত্তরা",
+    mohammadpur: "মোহাম্মদপুর",
+    banani: "বনানী",
+    motijheel: "মতিঝিল",
+  }
+};
+
+export function LanguageProvider({ children }) {
+  const [language, setLanguage] = useState('en');
+
+  const t = (key) => {
+    return translations[language][key] || key;
+  };
+
+  const toggleLanguage = () => {
+    setLanguage(prev => prev === 'en' ? 'bn' : 'en');
+  };
+
+  return (
+    <LanguageContext.Provider value={{ language, setLanguage, toggleLanguage, t }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}
+
+export function useLanguage() {
+  const context = useContext(LanguageContext);
+  if (!context) {
+    throw new Error('useLanguage must be used within a LanguageProvider');
+  }
+  return context;
+}
+
+export default LanguageContext;

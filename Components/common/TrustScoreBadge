@@ -1,0 +1,71 @@
+import React from 'react';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { Shield, ShieldCheck, ShieldAlert } from 'lucide-react';
+
+export default function TrustScoreBadge({ score, size = 'md', showLabel = true }) {
+  const { t } = useLanguage();
+
+  const getScoreData = (score) => {
+    if (score >= 80) {
+      return {
+        label: t('trusted'),
+        color: 'text-[#297B87]',
+        bg: 'bg-teal-50',
+        border: 'border-[#297B87]/20',
+        icon: ShieldCheck,
+      };
+    } else if (score >= 50) {
+      return {
+        label: t('standard'),
+        color: 'text-gray-600',
+        bg: 'bg-gray-50',
+        border: 'border-gray-200',
+        icon: Shield,
+      };
+    } else {
+      return {
+        label: t('needs_verification'),
+        color: 'text-[#ED6140]',
+        bg: 'bg-orange-50',
+        border: 'border-[#ED6140]/20',
+        icon: ShieldAlert,
+      };
+    }
+  };
+
+  const data = getScoreData(score);
+  const Icon = data.icon;
+
+  const sizes = {
+    sm: {
+      container: 'px-2 py-1 gap-1',
+      icon: 'w-3 h-3',
+      score: 'text-xs',
+      label: 'text-[10px]',
+    },
+    md: {
+      container: 'px-3 py-1.5 gap-1.5',
+      icon: 'w-4 h-4',
+      score: 'text-sm',
+      label: 'text-xs',
+    },
+    lg: {
+      container: 'px-4 py-2 gap-2',
+      icon: 'w-5 h-5',
+      score: 'text-base',
+      label: 'text-sm',
+    },
+  };
+
+  const s = sizes[size];
+
+  return (
+    <div className={`inline-flex items-center ${s.container} ${data.bg} border ${data.border} rounded-full`}>
+      <Icon className={`${s.icon} ${data.color}`} />
+      <span className={`font-semibold ${s.score} ${data.color}`}>{score}</span>
+      {showLabel && (
+        <span className={`${s.label} ${data.color} font-medium`}>{data.label}</span>
+      )}
+    </div>
+  );
+}

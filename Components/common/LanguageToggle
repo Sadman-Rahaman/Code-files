@@ -1,0 +1,35 @@
+import React from 'react';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { motion } from 'framer-motion';
+
+export default function LanguageToggle({ className = '' }) {
+  const { language, toggleLanguage } = useLanguage();
+
+  return (
+    <button
+      onClick={toggleLanguage}
+      className={`relative flex items-center h-8 px-1 bg-gray-100 rounded-full ${className}`}
+    >
+      <motion.div
+        className="absolute h-6 w-12 bg-white rounded-full shadow-sm"
+        initial={false}
+        animate={{ x: language === 'en' ? 2 : 50 }}
+        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+      />
+      <span 
+        className={`relative z-10 px-2 text-xs font-medium transition-colors ${
+          language === 'en' ? 'text-gray-900' : 'text-gray-500'
+        }`}
+      >
+        English
+      </span>
+      <span 
+        className={`relative z-10 px-2 text-xs font-medium transition-colors ${
+          language === 'bn' ? 'text-gray-900' : 'text-gray-500'
+        }`}
+      >
+        বাংলা
+      </span>
+    </button>
+  );
+}

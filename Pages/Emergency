@@ -1,0 +1,138 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { 
+  ChevronLeft, 
+  Phone,
+  AlertTriangle,
+  Wrench,
+  ShieldAlert,
+  MapPin,
+  ChevronRight
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+export default function Emergency() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+
+  const emergencyOptions = [
+    {
+      icon: AlertTriangle,
+      title: 'Report Accident',
+      desc: 'Report a road accident immediately',
+      color: 'bg-red-100 text-red-500',
+      urgent: true,
+    },
+    {
+      icon: Wrench,
+      title: 'Bike Breakdown',
+      desc: 'Mechanical issue or flat tire',
+      color: 'bg-amber-100 text-amber-600',
+      urgent: false,
+    },
+    {
+      icon: ShieldAlert,
+      title: 'Safety Concern',
+      desc: 'Feel unsafe or need assistance',
+      color: 'bg-purple-100 text-purple-600',
+      urgent: true,
+    },
+    {
+      icon: MapPin,
+      title: 'Lost/Stolen Bike',
+      desc: 'Report a missing bike',
+      color: 'bg-gray-100 text-gray-600',
+      urgent: true,
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Header */}
+      <div className="bg-red-500 px-4 pt-6 pb-8">
+        <button
+          onClick={() => navigate(-1)}
+          className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center mb-4"
+        >
+          <ChevronLeft className="w-5 h-5 text-white" />
+        </button>
+        <h1 className="text-2xl font-bold text-white font-nunito">{t('emergency')}</h1>
+        <p className="text-white/80 mt-1">Get help when you need it</p>
+      </div>
+
+      <div className="flex-1 px-4 py-6">
+        {/* Emergency Call */}
+        <div className="bg-red-50 rounded-2xl p-6 mb-6">
+          <div className="flex items-center gap-4 mb-4">
+            <div className="w-14 h-14 rounded-full bg-red-500 flex items-center justify-center">
+              <Phone className="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-red-700">Emergency Hotline</h2>
+              <p className="text-red-600">24/7 Support Available</p>
+            </div>
+          </div>
+          <Button
+            className="w-full h-14 bg-red-500 hover:bg-red-600 text-white rounded-2xl font-semibold text-lg"
+            onClick={() => window.open('tel:999')}
+          >
+            <Phone className="w-5 h-5 mr-2" />
+            Call 999 (National Emergency)
+          </Button>
+        </div>
+
+        {/* Emergency Options */}
+        <h3 className="font-bold text-gray-900 mb-4">What do you need help with?</h3>
+        <div className="space-y-3">
+          {emergencyOptions.map((option) => {
+            const Icon = option.icon;
+            return (
+              <button
+                key={option.title}
+                className={`w-full flex items-center gap-4 p-4 rounded-2xl border-2 transition-colors ${
+                  option.urgent ? 'border-red-200 bg-red-50' : 'border-gray-100 bg-white'
+                }`}
+              >
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${option.color}`}>
+                  <Icon className="w-6 h-6" />
+                </div>
+                <div className="flex-1 text-left">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-semibold text-gray-900">{option.title}</h3>
+                    {option.urgent && (
+                      <span className="px-2 py-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full">
+                        URGENT
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm text-gray-500">{option.desc}</p>
+                </div>
+                <ChevronRight className="w-5 h-5 text-gray-400" />
+              </button>
+            );
+          })}
+        </div>
+
+        {/* MotoRent Support */}
+        <div className="mt-6 p-4 bg-teal-50 rounded-2xl">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-full bg-[#297B87] flex items-center justify-center">
+              <Phone className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <p className="font-semibold text-gray-900">MotoRent Support</p>
+              <p className="text-sm text-gray-500">+880 1700-MOTORENT</p>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            className="w-full rounded-xl border-[#297B87] text-[#297B87]"
+          >
+            Call MotoRent Support
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

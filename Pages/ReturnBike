@@ -1,0 +1,187 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { motion } from 'framer-motion';
+import { 
+  ChevronLeft, 
+  Camera,
+  Fuel,
+  Gauge,
+  MapPin,
+  ChevronRight,
+  Loader2,
+  Check
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+
+export default function ReturnBike() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const [loading, setLoading] = useState(false);
+  const [photos, setPhotos] = useState([]);
+  const [fuelLevel, setFuelLevel] = useState('');
+  const [odometer, setOdometer] = useState('');
+  const [damageReport, setDamageReport] = useState('');
+
+  const handleAddPhoto = () => {
+    setPhotos(prev => [...prev, `photo-${prev.length + 1}`]);
+  };
+
+  const handleSubmit = async () => {
+    setLoading(true);
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    navigate(createPageUrl('Receipt'));
+  };
+
+  const isComplete = photos.length >= 2 && fuelLevel && odometer;
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Header */}
+      <div className="flex items-center gap-4 px-4 pt-6 pb-4 border-b border-gray-100">
+        <button
+          onClick={() => navigate(-1)}
+          className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center"
+        >
+          <ChevronLeft className="w-5 h-5 text-gray-600" />
+        </button>
+        <div>
+          <h1 className="text-xl font-bold text-gray-900 font-nunito">{t('return_bike')}</h1>
+          <p className="text-sm text-gray-500">Complete return checklist</p>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-4 py-6">
+        {/* Return Location */}
+        <div className="p-4 bg-teal-50 rounded-2xl mb-6">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#297B87] flex items-center justify-center">
+              <MapPin className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <p className="text-sm text-[#297B87] font-medium">Return Location</p>
+              <p className="font-semibold text-gray-900">Gulshan Pickup Hub - Gate 3</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Condition Photos */}
+        <div className="mb-6">
+          <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+            <Camera className="w-5 h-5 text-[#ED6140]" />
+            {t('condition_photos')}
+          </h3>
+          <div className="flex gap-3 flex-wrap">
+            {photos.map((_, i) => (
+              <div
+                key={i}
+                className="w-20 h-20 rounded-xl bg-teal-50 border-2 border-[#297B87] flex items-center justify-center"
+              >
+                <Check className="w-8 h-8 text-[#297B87]" />
+              </div>
+            ))}
+            <button
+              onClick={handleAddPhoto}
+              className="w-20 h-20 rounded-xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center hover:border-[#ED6140] transition-colors"
+            >
+              <Camera className="w-6 h-6 text-gray-400 mb-1" />
+              <span className="text-xs text-gray-400">Add</span>
+            </button>
+          </div>
+          <p className="text-xs text-gray-500 mt-2">{photos.length}/4 photos (min 2 required)</p>
+        </div>
+
+        {/* Fuel Level */}
+        <div className="mb-6">
+          <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+            <Fuel className="w-5 h-5 text-[#ED6140]" />
+            Fuel Level
+          </h3>
+          <div className="grid grid-cols-4 gap-2">
+            {['Empty', 'Quarter', 'Half', 'Full'].map((level) => (
+              <button
+                key={level}
+                onClick={() => setFuelLevel(level)}
+                className={`py-3 rounded-xl text-sm font-medium transition-colors ${
+                  fuelLevel === level
+                    ? 'bg-[#ED6140] text-white'
+                    : 'bg-gray-100 text-gray-600'
+                }`}
+              >
+                {level}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Odometer */}
+        <div className="mb-6">
+          <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+            <Gauge className="w-5 h-5 text-[#ED6140]" />
+            Odometer Reading
+          </h3>
+          <Input
+            type="number"
+            value={odometer}
+            onChange={(e) => setOdometer(e.target.value)}
+            placeholder="Enter current odometer reading"
+            className="h-14 rounded-2xl text-base"
+          />
+        </div>
+
+        {/* Damage Report */}
+        <div className="mb-6">
+          <h3 className="font-semibold text-gray-900 mb-3">
+            Damage Report (Optional)
+          </h3>
+          <Textarea
+            value={damageReport}
+            onChange={(e) => setDamageReport(e.target.value)}
+            placeholder="Report any damage or issues..."
+            className="min-h-[100px] rounded-2xl"
+          />
+        </div>
+
+        {/* Summary */}
+        <div className="p-4 bg-gray-50 rounded-2xl">
+          <h3 className="font-semibold text-gray-900 mb-3">Trip Summary</h3>
+          <div className="space-y-2 text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-gray-500">Total Distance</span>
+              <span className="font-medium">12 km</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-gray-500">Duration</span>
+              <span className="font-medium">1h 45m</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-gray-500">Start Odometer</span>
+              <span className="font-medium">12,500 km</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Submit Button */}
+      <div className="p-4 border-t border-gray-100">
+        <Button
+          onClick={handleSubmit}
+          disabled={!isComplete || loading}
+          className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl text-base font-semibold disabled:opacity-50"
+        >
+          {loading ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : (
+            <>
+              Complete Return
+              <ChevronRight className="w-5 h-5 ml-2" />
+            </>
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+}

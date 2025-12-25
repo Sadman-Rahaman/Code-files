@@ -1,0 +1,169 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { motion } from 'framer-motion';
+import { 
+  CheckCircle2, 
+  Download,
+  Share2,
+  Star,
+  ChevronRight,
+  Receipt as ReceiptIcon,
+  Calendar,
+  Clock,
+  MapPin
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+export default function Receipt() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+
+  const receipt = {
+    invoiceId: 'INV-2024-001234',
+    date: 'December 25, 2024',
+    bike: 'Yamaha FZS-FI V3',
+    owner: 'Rahman Ahmed',
+    pickup: 'Gulshan Pickup Hub - Gate 3',
+    startTime: '10:00 AM',
+    endTime: '11:45 AM',
+    duration: '1h 45m',
+    distance: '12 km',
+    subtotal: 160,
+    serviceFee: 8,
+    total: 168,
+    paymentMethod: 'bKash',
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 pb-24">
+      {/* Success Header */}
+      <div className="bg-[#297B87] px-4 pt-12 pb-16 text-center">
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', delay: 0.2 }}
+          className="w-20 h-20 mx-auto rounded-full bg-white/20 flex items-center justify-center mb-4"
+        >
+          <CheckCircle2 className="w-10 h-10 text-white" />
+        </motion.div>
+        <h1 className="text-2xl font-bold text-white font-nunito">Ride Completed!</h1>
+        <p className="text-white/80 mt-1">Thank you for riding with MotoRent</p>
+      </div>
+
+      {/* Receipt Card */}
+      <div className="px-4 -mt-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-white rounded-3xl shadow-lg overflow-hidden"
+        >
+          {/* Invoice Header */}
+          <div className="p-6 border-b border-gray-100">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#ED6140]/10 flex items-center justify-center">
+                  <ReceiptIcon className="w-5 h-5 text-[#ED6140]" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500">Invoice</p>
+                  <p className="font-mono font-bold text-gray-900">{receipt.invoiceId}</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <button className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center">
+                  <Download className="w-5 h-5 text-gray-600" />
+                </button>
+                <button className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center">
+                  <Share2 className="w-5 h-5 text-gray-600" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Bike Info */}
+          <div className="p-6 border-b border-gray-100">
+            <h3 className="font-semibold text-gray-900 mb-3">{receipt.bike}</h3>
+            <p className="text-sm text-gray-500">Owner: {receipt.owner}</p>
+          </div>
+
+          {/* Trip Details */}
+          <div className="p-6 border-b border-gray-100 space-y-4">
+            <div className="flex items-center gap-3">
+              <Calendar className="w-5 h-5 text-gray-400" />
+              <span className="text-gray-700">{receipt.date}</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <Clock className="w-5 h-5 text-gray-400" />
+              <span className="text-gray-700">{receipt.startTime} - {receipt.endTime} ({receipt.duration})</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <MapPin className="w-5 h-5 text-gray-400" />
+              <span className="text-gray-700">{receipt.pickup}</span>
+            </div>
+          </div>
+
+          {/* Price Breakdown */}
+          <div className="p-6">
+            <h3 className="font-semibold text-gray-900 mb-4">Price Details</h3>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-gray-500">Rental ({receipt.duration})</span>
+                <span className="font-medium">৳{receipt.subtotal}</span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-gray-500">Service Fee</span>
+                <span className="font-medium">৳{receipt.serviceFee}</span>
+              </div>
+              <div className="border-t border-gray-100 pt-3 flex items-center justify-between">
+                <span className="font-bold text-gray-900">Total Paid</span>
+                <span className="text-xl font-bold text-[#ED6140]">৳{receipt.total}</span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-gray-500">Paid via</span>
+                <span className="font-medium text-[#E2136E]">{receipt.paymentMethod}</span>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Rate Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="mt-6 p-6 bg-white rounded-3xl shadow-sm"
+        >
+          <h3 className="font-semibold text-gray-900 mb-2">How was your ride?</h3>
+          <p className="text-sm text-gray-500 mb-4">Rate your experience to help others</p>
+          <div className="flex justify-center gap-2 mb-4">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button key={star} className="p-1">
+                <Star className="w-10 h-10 text-gray-300 hover:text-amber-400 transition-colors" />
+              </button>
+            ))}
+          </div>
+          <Button
+            onClick={() => navigate(createPageUrl('RateBike'))}
+            variant="outline"
+            className="w-full h-12 rounded-xl"
+          >
+            Write a Review
+            <ChevronRight className="w-5 h-5 ml-2" />
+          </Button>
+        </motion.div>
+      </div>
+
+      {/* Footer Actions */}
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100">
+        <Button
+          onClick={() => navigate(createPageUrl('RenterMap'))}
+          className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl text-base font-semibold"
+        >
+          Back to Home
+        </Button>
+      </div>
+    </div>
+  );
+}

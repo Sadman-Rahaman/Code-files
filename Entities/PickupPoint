@@ -1,0 +1,33 @@
+{
+  "name": "PickupPoint",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "name_bn": {
+      "type": "string"
+    },
+    "address": {
+      "type": "string"
+    },
+    "area": {
+      "type": "string"
+    },
+    "lat": {
+      "type": "number"
+    },
+    "lng": {
+      "type": "number"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "name",
+    "lat",
+    "lng"
+  ]
+}

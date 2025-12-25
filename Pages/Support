@@ -1,0 +1,125 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { 
+  ChevronLeft, 
+  MessageSquare,
+  Phone,
+  Mail,
+  HelpCircle,
+  FileText,
+  AlertTriangle,
+  ChevronRight
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+export default function Support() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+
+  const supportOptions = [
+    {
+      icon: MessageSquare,
+      title: 'Chat with Us',
+      desc: 'Get instant help via chat',
+      color: 'bg-[#ED6140]/10 text-[#ED6140]',
+    },
+    {
+      icon: Phone,
+      title: 'Call Support',
+      desc: '+880 1700-000000',
+      color: 'bg-[#297B87]/10 text-[#297B87]',
+    },
+    {
+      icon: Mail,
+      title: 'Email Us',
+      desc: 'support@motorent.bd',
+      color: 'bg-purple-100 text-purple-600',
+    },
+  ];
+
+  const faqItems = [
+    'How do I book a bike?',
+    'What happens if I return late?',
+    'How do I cancel a booking?',
+    'What payment methods are accepted?',
+    'How do I become a bike owner?',
+  ];
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Header */}
+      <div className="flex items-center gap-4 px-4 pt-6 pb-4 border-b border-gray-100">
+        <button
+          onClick={() => navigate(-1)}
+          className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center"
+        >
+          <ChevronLeft className="w-5 h-5 text-gray-600" />
+        </button>
+        <h1 className="text-xl font-bold text-gray-900 font-nunito">{t('support')}</h1>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-4 py-6">
+        {/* Support Options */}
+        <div className="space-y-3 mb-8">
+          {supportOptions.map((option) => {
+            const Icon = option.icon;
+            return (
+              <button
+                key={option.title}
+                className="w-full flex items-center gap-4 p-4 bg-gray-50 rounded-2xl hover:bg-gray-100 transition-colors"
+              >
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${option.color}`}>
+                  <Icon className="w-6 h-6" />
+                </div>
+                <div className="flex-1 text-left">
+                  <h3 className="font-semibold text-gray-900">{option.title}</h3>
+                  <p className="text-sm text-gray-500">{option.desc}</p>
+                </div>
+                <ChevronRight className="w-5 h-5 text-gray-400" />
+              </button>
+            );
+          })}
+        </div>
+
+        {/* FAQ */}
+        <div>
+          <h2 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-[#297B87]" />
+            Frequently Asked Questions
+          </h2>
+          <div className="space-y-2">
+            {faqItems.map((faq, i) => (
+              <button
+                key={i}
+                className="w-full flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
+              >
+                <span className="text-gray-700">{faq}</span>
+                <ChevronRight className="w-5 h-5 text-gray-400" />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Report Issue */}
+        <div className="mt-8 p-4 bg-red-50 rounded-2xl">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-6 h-6 text-red-500 flex-shrink-0" />
+            <div>
+              <h3 className="font-semibold text-red-700">Report an Issue</h3>
+              <p className="text-sm text-red-600 mt-1">
+                Experiencing problems with a rental or need urgent help?
+              </p>
+              <Button
+                size="sm"
+                className="mt-3 bg-red-500 hover:bg-red-600 rounded-xl"
+              >
+                Report Issue
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

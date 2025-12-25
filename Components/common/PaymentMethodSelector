@@ -1,0 +1,89 @@
+import React from 'react';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { Check, Smartphone, Building2, Wallet } from 'lucide-react';
+import { motion } from 'framer-motion';
+
+const paymentMethods = [
+  {
+    id: 'bkash',
+    name: 'bKash',
+    icon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/BKash_Logo.svg/1200px-BKash_Logo.svg.png',
+    color: '#E2136E',
+    type: 'mobile',
+  },
+  {
+    id: 'nagad',
+    name: 'Nagad',
+    icon: 'https://nagad.com.bd/wp-content/uploads/2021/07/nagad-logo-white-background.png',
+    color: '#F6921E',
+    type: 'mobile',
+  },
+  {
+    id: 'bank',
+    name: 'Bank Payment',
+    name_bn: 'ব্যাংক পেমেন্ট',
+    iconComponent: Building2,
+    color: '#297B87',
+    type: 'bank',
+  },
+  {
+    id: 'cash',
+    name: 'Cash on Pickup',
+    name_bn: 'পিকআপে নগদ',
+    iconComponent: Wallet,
+    color: '#6B7280',
+    type: 'cash',
+  },
+];
+
+export default function PaymentMethodSelector({ selected, onSelect, className = '' }) {
+  const { language } = useLanguage();
+
+  return (
+    <div className={`space-y-3 ${className}`}>
+      {paymentMethods.map((method) => {
+        const isSelected = selected === method.id;
+        const Icon = method.iconComponent;
+
+        return (
+          <motion.button
+            key={method.id}
+            onClick={() => onSelect(method.id)}
+            className={`w-full flex items-center gap-4 p-4 rounded-2xl border-2 transition-all ${
+              isSelected 
+                ? 'border-[#ED6140] bg-orange-50' 
+                : 'border-gray-100 bg-white hover:border-gray-200'
+            }`}
+            whileTap={{ scale: 0.98 }}
+          >
+            <div 
+              className="w-12 h-12 rounded-xl flex items-center justify-center overflow-hidden"
+              style={{ backgroundColor: `${method.color}15` }}
+            >
+              {method.icon ? (
+                <img src={method.icon} alt={method.name} className="w-8 h-8 object-contain" />
+              ) : (
+                <Icon className="w-6 h-6" style={{ color: method.color }} />
+              )}
+            </div>
+            <div className="flex-1 text-left">
+              <p className="font-semibold text-gray-900">
+                {language === 'bn' && method.name_bn ? method.name_bn : method.name}
+              </p>
+              <p className="text-xs text-gray-500">
+                {method.type === 'mobile' && 'Mobile Banking'}
+                {method.type === 'bank' && 'All Banks Supported'}
+                {method.type === 'cash' && 'Pay when you pick up'}
+              </p>
+            </div>
+            <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
+              isSelected ? 'border-[#ED6140] bg-[#ED6140]' : 'border-gray-300'
+            }`}>
+              {isSelected && <Check className="w-4 h-4 text-white" />}
+            </div>
+          </motion.button>
+        );
+      })}
+    </div>
+  );
+}

@@ -1,0 +1,210 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { useRole } from '@/components/ui/RoleContext';
+import { base44 } from '@/api/base44Client';
+import { motion } from 'framer-motion';
+import { 
+  User,
+  Shield,
+  Star,
+  CreditCard,
+  HelpCircle,
+  FileText,
+  LogOut,
+  ChevronRight,
+  Settings,
+  Bell,
+  ArrowLeftRight,
+  BadgeCheck
+} ; from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import BottomNav from '@/components/common/BottomNav';
+import TrustScoreBadge from '@/components/common/TrustScoreBadge';
+import LanguageToggle from '@/components/common/LanguageToggle';
+
+export default function Profile() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const { role, switchRole } = useRole();
+
+  // Demo user data
+  const user = {
+    name: 'Fahim Rahman',
+    email: 'fahim@example.com',
+    phone: '+880 1712345678',
+    avatar: null,
+    trustScore: 72,
+    totalRides: 8,
+    memberSince: 'Nov 2024',
+    isVerified: true,
+  };
+
+  const menuItems = [
+    {
+      icon: User,
+      label: 'Personal Info',
+      sublabel: 'Update your profile details',
+      page: 'EditProfile',
+    },
+    {
+      icon: Shield,
+      label: 'Verification',
+      sublabel: user.isVerified ? 'Verified' : 'Complete verification',
+      page: 'VerificationStatus',
+      badge: user.isVerified ? <BadgeCheck className="w-5 h-5 text-[#297B87]" /> : null,
+    },
+    {
+      icon: Star,
+      label: 'Trust Score',
+      sublabel: `Score: ${user.trustScore}`,
+      page: 'TrustScore',
+      badge: <TrustScoreBadge score={user.trustScore} size="sm" showLabel={false} />,
+    },
+    {
+      icon: CreditCard,
+      label: 'Payment Methods',
+      sublabel: 'Manage your payment options',
+      page: 'PaymentMethods',
+    },
+    {
+      icon: Bell,
+      label: 'Notifications',
+      sublabel: 'Manage notification preferences',
+      page: 'Notifications',
+    },
+    {
+      icon: HelpCircle,
+      label: 'Help & Support',
+      sublabel: 'Get help or report issues',
+      page: 'Support',
+    },
+    {
+      icon: FileText,
+      label: 'Terms & Privacy',
+      sublabel: 'Read our policies',
+      page: 'Terms',
+    },
+  ];
+
+  const handleLogout = async () => {
+    await base44.auth.logout(createPageUrl('RoleSelect'));
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 pb-24">
+      {/* Header */}
+      <div className="bg-white px-4 pt-6 pb-6">
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold text-gray-900 font-nunito">{t('profile')}</h1>
+          <LanguageToggle />
+        </div>
+
+        {/* User Card */}
+        <div className="flex items-center gap-4">
+          <div className="w-16 h-16 rounded-full bg-[#ED6140] flex items-center justify-center">
+            <span className="text-white font-bold text-2xl">{user.name[0]}</span>
+          </div>
+          <div className="flex-1">
+            <div className="flex items-center gap-2">
+              <h2 className="font-bold text-gray-900 text-lg">{user.name}</h2>
+              {user.isVerified && (
+                <BadgeCheck className="w-5 h-5 text-[#297B87]" />
+              )}
+            </div>
+            <p className="text-sm text-gray-500">{user.email}</p>
+            <div className="flex items-center gap-3 mt-1">
+              <span className="text-xs text-gray-400">{user.totalRides} rides</span>
+              <span className="text-gray-300">•</span>
+              <span className="text-xs text-gray-400">Since {user.memberSince}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Trust Score Banner */}
+        <motion.button
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          onClick={() => navigate(createPageUrl('TrustScore'))}
+          className="w-full mt-4 p-4 bg-gradient-to-r from-teal-50 to-teal-100/50 rounded-2xl flex items-center gap-3"
+        >
+          <TrustScoreBadge score={user.trustScore} size="lg" />
+          <div className="flex-1 text-left">
+            <p className="text-sm font-medium text-gray-900">{t('boost_score')}</p>
+            <p className="text-xs text-gray-500">Complete more verifications to increase</p>
+          </div>
+          <ChevronRight className="w-5 h-5 text-[#297B87]" />
+        </motion.button>
+      </div>
+
+      {/* Role Switch */}
+      <div className="px-4 py-4">
+        <motion.button
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          onClick={() => {
+            const newRole = role === 'renter' ? 'owner' : 'renter';
+            switchRole(newRole);
+            navigate(createPageUrl(newRole === 'owner' ? 'OwnerDashboard' : 'RenterMap'));
+          }}
+          className="w-full p-4 bg-white rounded-2xl flex items-center gap-4 hover:bg-gray-50 transition-colors"
+        >
+          <div className="w-12 h-12 rounded-xl bg-[#ED6140]/10 flex items-center justify-center">
+            <ArrowLeftRight className="w-6 h-6 text-[#ED6140]" />
+          </div>
+          <div className="flex-1 text-left">
+            <p className="font-semibold text-gray-900">
+              {role === 'renter' ? t('switch_to_owner') : t('switch_to_renter')}
+            </p>
+            <p className="text-sm text-gray-500">
+              {role === 'renter' ? 'List your bike and earn money' : 'Find and rent bikes'}
+            </p>
+          </div>
+          <ChevronRight className="w-5 h-5 text-gray-400" />
+        </motion.button>
+      </div>
+
+      {/* Menu Items */}
+      <div className="px-4">
+        <div className="bg-white rounded-2xl overflow-hidden">
+          {menuItems.map((item, index) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.label}
+                onClick={() => navigate(createPageUrl(item.page))}
+                className={`w-full flex items-center gap-4 p-4 hover:bg-gray-50 transition-colors ${
+                  index !== menuItems.length - 1 ? 'border-b border-gray-100' : ''
+                }`}
+              >
+                <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center">
+                  <Icon className="w-5 h-5 text-gray-600" />
+                </div>
+                <div className="flex-1 text-left">
+                  <p className="font-medium text-gray-900">{item.label}</p>
+                  <p className="text-sm text-gray-500">{item.sublabel}</p>
+                </div>
+                {item.badge || <ChevronRight className="w-5 h-5 text-gray-400" />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Logout */}
+      <div className="px-4 py-6">
+        <Button
+          onClick={handleLogout}
+          variant="outline"
+          className="w-full h-14 rounded-2xl text-red-500 border-red-200 hover:bg-red-50"
+        >
+          <LogOut className="w-5 h-5 mr-2" />
+          Logout
+        </Button>
+      </div>
+
+      <BottomNav />
+    </div>
+  );
+}

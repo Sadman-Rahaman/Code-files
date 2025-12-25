@@ -1,0 +1,140 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { MapPin, Camera, Bell, ChevronRight, Check } from 'lucide-react';
+
+const LOGO_URL = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/694c47002736f880f3590914/e6dcfa955_logo.png';
+
+const permissions = [
+  {
+    id: 'location',
+    icon: MapPin,
+    title: 'Location Access',
+    desc: 'Find bikes and pickup points near you',
+    color: '#ED6140',
+    bg: 'bg-orange-50',
+  },
+  {
+    id: 'camera',
+    icon: Camera,
+    title: 'Camera Access',
+    desc: 'Take photos for verification & damage reports',
+    color: '#297B87',
+    bg: 'bg-teal-50',
+  },
+  {
+    id: 'notifications',
+    icon: Bell,
+    title: 'Notifications',
+    desc: 'Get updates on bookings & messages',
+    color: '#6366F1',
+    bg: 'bg-indigo-50',
+  },
+];
+
+export default function Permissions() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const [granted, setGranted] = useState({
+    location: false,
+    camera: false,
+    notifications: false,
+  });
+
+  const handleGrant = (id) => {
+    setGranted(prev => ({ ...prev, [id]: true }));
+  };
+
+  const handleContinue = () => {
+    navigate(createPageUrl('RenterMap'));
+  };
+
+  const allGranted = Object.values(granted).every(Boolean);
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-center px-4 pt-6 pb-4">
+        <button onClick={() => navigate(createPageUrl('RenterMap'))}>
+          <img src={LOGO_URL} alt="MotoRent" className="h-10 w-10 object-contain" />
+        </button>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 flex flex-col px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
+          <h1 className="text-2xl font-bold text-gray-900 mb-2 font-nunito">
+            Enable Permissions
+          </h1>
+          <p className="text-gray-500">
+            Allow access for the best experience
+          </p>
+        </motion.div>
+
+        <div className="space-y-4">
+          {permissions.map((perm, index) => {
+            const Icon = perm.icon;
+            const isGranted = granted[perm.id];
+
+            return (
+              <motion.div
+                key={perm.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+                className={`p-4 rounded-2xl border-2 transition-all ${
+                  isGranted 
+                    ? 'border-[#297B87] bg-teal-50/50' 
+                    : 'border-gray-100 bg-white'
+                }`}
+              >
+                <div className="flex items-center gap-4">
+                  <div 
+                    className={`w-12 h-12 rounded-xl flex items-center justify-center ${perm.bg}`}
+                  >
+                    <Icon className="w-6 h-6" style={{ color: perm.color }} />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-gray-900">{perm.title}</h3>
+                    <p className="text-sm text-gray-500">{perm.desc}</p>
+                  </div>
+                  {isGranted ? (
+                    <div className="w-10 h-10 rounded-xl bg-[#297B87] flex items-center justify-center">
+                      <Check className="w-5 h-5 text-white" />
+                    </div>
+                  ) : (
+                    <Button
+                      onClick={() => handleGrant(perm.id)}
+                      size="sm"
+                      className="rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    >
+                      Allow
+                    </Button>
+                  )}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="px-6 pb-8">
+        <Button
+          onClick={handleContinue}
+          className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl text-base font-semibold"
+        >
+          {allGranted ? "Let's Go!" : 'Skip for Now'}
+          <ChevronRight className="w-5 h-5 ml-2" />
+        </Button>
+      </div>
+    </div>
+  );
+}

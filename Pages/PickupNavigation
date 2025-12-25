@@ -1,0 +1,252 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet';
+import { motion } from 'framer-motion';
+import { 
+  ChevronLeft, 
+  Navigation,
+  MapPin,
+  Clock,
+  Route,
+  CheckCircle2,
+  ChevronRight,
+  Phone,
+  MessageSquare
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import SafetyTip from '@/components/common/SafetyTip';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+
+// Fix leaflet default icon
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+});
+
+const destinationIcon = L.divIcon({
+  className: 'custom-marker',
+  html: `
+    <div style="
+      width: 40px;
+      height: 40px;
+      background: #ED6140;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      border: 3px solid white;
+    ">
+      <div style="transform: rotate(45deg);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3" fill="#ED6140"/>
+        </svg>
+      </div>
+    </div>
+  `,
+  iconSize: [40, 40],
+  iconAnchor: [20, 40],
+});
+
+const userIcon = L.divIcon({
+  className: 'custom-marker',
+  html: `
+    <div style="
+      width: 20px;
+      height: 20px;
+      background: #297B87;
+      border-radius: 50%;
+      box-shadow: 0 0 0 8px rgba(41, 123, 135, 0.2);
+      border: 3px solid white;
+    "></div>
+  `,
+  iconSize: [20, 20],
+  iconAnchor: [10, 10],
+});
+
+// Demo route
+const routeCoordinates = [
+  [23.7925, 90.4078], // Start (user)
+  [23.7940, 90.4065],
+  [23.7955, 90.4050],
+  [23.7970, 90.4042],
+  [23.7985, 90.4035],
+  [23.8000, 90.4030], // End (pickup)
+];
+
+const turnInstructions = [
+  { distance: '200m', instruction: 'Head north on Road 11' },
+  { distance: '400m', instruction: 'Turn right onto Gulshan Avenue' },
+  { distance: '150m', instruction: 'Continue straight' },
+  { distance: '100m', instruction: 'Destination on your right' },
+];
+
+export default function PickupNavigation() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const [arrived, setArrived] = useState(false);
+  const [eta, setEta] = useState(8);
+
+  // Demo: countdown ETA
+  useEffect(() => {
+    if (!arrived && eta > 0) {
+      const interval = setInterval(() => {
+        setEta(prev => Math.max(0, prev - 1));
+      }, 10000);
+      return () => clearInterval(interval);
+    }
+  }, [arrived, eta]);
+
+  const pickup = {
+    name: 'Gulshan Pickup Hub - Gate 3',
+    address: 'Road 11, Gulshan 1, Dhaka',
+    phone: '+880 1XXXXXXXXX',
+  };
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Map */}
+      <div className="relative h-[50vh] bg-gray-100">
+        <iframe
+          src={`https://www.openstreetmap.org/export/embed.html?bbox=90.40,23.79,90.41,23.81&layer=mapnik&marker=23.8000,90.4030`}
+          style={{ width: '100%', height: '100%', border: 0 }}
+          title="Navigation Map"
+        />
+        
+        {/* Route Overlay Indicators */}
+        <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-sm rounded-2xl p-3 shadow-lg">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-[#ED6140] flex items-center justify-center">
+              <Navigation className="w-5 h-5 text-white" />
+            </div>
+            <div className="flex-1">
+              <p className="text-xs text-gray-500">Next Turn</p>
+              <p className="font-semibold text-gray-900">Turn right in 200m</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Back Button */}
+        <button
+          onClick={() => navigate(-1)}
+          className="absolute top-4 left-4 z-[1000] w-10 h-10 rounded-xl bg-white shadow-lg flex items-center justify-center"
+        >
+          <ChevronLeft className="w-5 h-5 text-gray-700" />
+        </button>
+
+        {/* ETA Badge */}
+        <div className="absolute top-4 right-4 z-[1000] px-4 py-2 bg-white rounded-full shadow-lg flex items-center gap-2">
+          <Clock className="w-4 h-4 text-[#ED6140]" />
+          <span className="font-bold text-gray-900">{eta} min</span>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 -mt-6 relative z-10 bg-white rounded-t-3xl px-4 pt-6 pb-24">
+        {/* Pickup Info */}
+        <div className="flex items-center gap-4 p-4 bg-orange-50 rounded-2xl mb-4">
+          <div className="w-12 h-12 rounded-xl bg-[#ED6140] flex items-center justify-center">
+            <MapPin className="w-6 h-6 text-white" />
+          </div>
+          <div className="flex-1">
+            <h2 className="font-bold text-gray-900">{pickup.name}</h2>
+            <p className="text-sm text-gray-500">{pickup.address}</p>
+          </div>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-2 gap-3 mb-4">
+          <div className="p-4 bg-gray-50 rounded-2xl text-center">
+            <Clock className="w-6 h-6 text-[#ED6140] mx-auto mb-2" />
+            <p className="text-2xl font-bold text-gray-900">{eta}</p>
+            <p className="text-xs text-gray-500">{t('eta')} (min)</p>
+          </div>
+          <div className="p-4 bg-gray-50 rounded-2xl text-center">
+            <Route className="w-6 h-6 text-[#297B87] mx-auto mb-2" />
+            <p className="text-2xl font-bold text-gray-900">0.9</p>
+            <p className="text-xs text-gray-500">{t('distance_label')} (km)</p>
+          </div>
+        </div>
+
+        {/* Turn Instructions */}
+        <div className="mb-4">
+          <h3 className="font-semibold text-gray-900 mb-3">Directions</h3>
+          <div className="space-y-2">
+            {turnInstructions.map((turn, i) => (
+              <div
+                key={i}
+                className={`flex items-center gap-3 p-3 rounded-xl ${
+                  i === 0 ? 'bg-[#ED6140]/10' : 'bg-gray-50'
+                }`}
+              >
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                  i === 0 ? 'bg-[#ED6140] text-white' : 'bg-gray-200 text-gray-600'
+                }`}>
+                  {i + 1}
+                </div>
+                <div className="flex-1">
+                  <p className={`font-medium ${i === 0 ? 'text-[#ED6140]' : 'text-gray-700'}`}>
+                    {turn.instruction}
+                  </p>
+                </div>
+                <span className="text-sm text-gray-500">{turn.distance}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Contact Owner */}
+        <div className="flex gap-3 mb-4">
+          <Button variant="outline" className="flex-1 h-12 rounded-xl">
+            <Phone className="w-4 h-4 mr-2" />
+            Call
+          </Button>
+          <Button variant="outline" className="flex-1 h-12 rounded-xl">
+            <MessageSquare className="w-4 h-4 mr-2" />
+            Message
+          </Button>
+        </div>
+
+        <SafetyTip />
+      </div>
+
+      {/* Actions */}
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100">
+        {!arrived ? (
+          <div className="flex gap-3">
+            <Button
+              variant="outline"
+              className="flex-1 h-14 rounded-2xl"
+              onClick={() => window.open('https://maps.google.com', '_blank')}
+            >
+              <Navigation className="w-5 h-5 mr-2" />
+              {t('start_navigation')}
+            </Button>
+            <Button
+              onClick={() => setArrived(true)}
+              className="flex-1 h-14 bg-[#297B87] hover:bg-[#1f5f69] text-white rounded-2xl font-semibold"
+            >
+              <CheckCircle2 className="w-5 h-5 mr-2" />
+              {t('arrived')}
+            </Button>
+          </div>
+        ) : (
+          <Button
+            onClick={() => navigate(createPageUrl('PickupChecklist'))}
+            className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl text-base font-semibold"
+          >
+            Start Pickup Checklist
+            <ChevronRight className="w-5 h-5 ml-2" />
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

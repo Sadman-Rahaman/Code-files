@@ -1,0 +1,225 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { motion } from 'framer-motion';
+import { 
+  ChevronLeft, 
+  Check,
+  Camera,
+  FileText,
+  Fuel,
+  Gauge,
+  Shield,
+  ChevronRight,
+  Loader2
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+
+const checklistItems = [
+  {
+    id: 'helmet',
+    icon: Shield,
+    title: 'Helmet Received',
+    desc: 'Confirm you received a helmet',
+  },
+  {
+    id: 'documents',
+    icon: FileText,
+    title: 'Documents Verified',
+    desc: 'Check registration & insurance papers',
+  },
+  {
+    id: 'fuel',
+    icon: Fuel,
+    title: 'Fuel Level',
+    desc: 'Note current fuel level',
+    hasInput: true,
+    placeholder: 'e.g., Full, Half, Quarter',
+  },
+  {
+    id: 'odometer',
+    icon: Gauge,
+    title: 'Odometer Reading',
+    desc: 'Record current mileage',
+    hasInput: true,
+    placeholder: 'e.g., 12500',
+    type: 'number',
+  },
+  {
+    id: 'photos',
+    icon: Camera,
+    title: 'Condition Photos',
+    desc: 'Take photos of the bike condition',
+    hasPhotos: true,
+  },
+];
+
+export default function PickupChecklist() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const [loading, setLoading] = useState(false);
+  const [checkedItems, setCheckedItems] = useState({});
+  const [inputValues, setInputValues] = useState({
+    fuel: '',
+    odometer: '',
+  });
+  const [photos, setPhotos] = useState([]);
+
+  const handleCheck = (id) => {
+    setCheckedItems(prev => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleInput = (id, value) => {
+    setInputValues(prev => ({ ...prev, [id]: value }));
+  };
+
+  const handleAddPhoto = () => {
+    // Demo: add placeholder photo
+    setPhotos(prev => [...prev, `photo-${prev.length + 1}`]);
+  };
+
+  const isComplete = 
+    checkedItems.helmet && 
+    checkedItems.documents && 
+    inputValues.fuel && 
+    inputValues.odometer && 
+    photos.length >= 2;
+
+  const handleConfirm = async () => {
+    setLoading(true);
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    navigate(createPageUrl('RideInProgress'));
+  };
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Header */}
+      <div className="flex items-center gap-4 px-4 pt-6 pb-4 border-b border-gray-100">
+        <button
+          onClick={() => navigate(-1)}
+          className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center"
+        >
+          <ChevronLeft className="w-5 h-5 text-gray-600" />
+        </button>
+        <div>
+          <h1 className="text-xl font-bold text-gray-900 font-nunito">{t('pickup_checklist')}</h1>
+          <p className="text-sm text-gray-500">Complete all items before starting</p>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-4 py-6">
+        <div className="space-y-4">
+          {checklistItems.map((item) => {
+            const Icon = item.icon;
+            const isChecked = item.hasInput 
+              ? !!inputValues[item.id]
+              : item.hasPhotos 
+                ? photos.length >= 2
+                : checkedItems[item.id];
+
+            return (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={`p-4 rounded-2xl border-2 transition-all ${
+                  isChecked ? 'border-[#297B87] bg-teal-50/50' : 'border-gray-100'
+                }`}
+              >
+                <div className="flex items-start gap-4">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                    isChecked ? 'bg-[#297B87]' : 'bg-gray-100'
+                  }`}>
+                    {isChecked ? (
+                      <Check className="w-6 h-6 text-white" />
+                    ) : (
+                      <Icon className="w-6 h-6 text-gray-400" />
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-gray-900">{item.title}</h3>
+                    <p className="text-sm text-gray-500 mt-0.5">{item.desc}</p>
+
+                    {item.hasInput && (
+                      <Input
+                        type={item.type || 'text'}
+                        placeholder={item.placeholder}
+                        value={inputValues[item.id] || ''}
+                        onChange={(e) => handleInput(item.id, e.target.value)}
+                        className="mt-3 h-12 rounded-xl"
+                      />
+                    )}
+
+                    {item.hasPhotos && (
+                      <div className="mt-3">
+                        <div className="flex gap-2 flex-wrap">
+                          {photos.map((_, i) => (
+                            <div
+                              key={i}
+                              className="w-16 h-16 rounded-xl bg-gray-200 flex items-center justify-center"
+                            >
+                              <Check className="w-6 h-6 text-[#297B87]" />
+                            </div>
+                          ))}
+                          <button
+                            onClick={handleAddPhoto}
+                            className="w-16 h-16 rounded-xl border-2 border-dashed border-gray-300 flex items-center justify-center hover:border-[#ED6140] transition-colors"
+                          >
+                            <Camera className="w-6 h-6 text-gray-400" />
+                          </button>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-2">
+                          {photos.length}/4 photos (min 2 required)
+                        </p>
+                      </div>
+                    )}
+
+                    {!item.hasInput && !item.hasPhotos && (
+                      <button
+                        onClick={() => handleCheck(item.id)}
+                        className={`mt-3 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+                          isChecked
+                            ? 'bg-[#297B87] text-white'
+                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                        }`}
+                      >
+                        {isChecked ? 'Confirmed' : 'Tap to Confirm'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* Agreement */}
+        <div className="mt-6 p-4 bg-orange-50 rounded-2xl">
+          <p className="text-sm text-gray-700">
+            By starting the ride, you confirm that you have inspected the bike and agree to the rental terms & conditions.
+          </p>
+        </div>
+      </div>
+
+      {/* Submit Button */}
+      <div className="p-4 border-t border-gray-100">
+        <Button
+          onClick={handleConfirm}
+          disabled={!isComplete || loading}
+          className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl text-base font-semibold disabled:opacity-50"
+        >
+          {loading ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : (
+            <>
+              Start Ride
+              <ChevronRight className="w-5 h-5 ml-2" />
+            </>
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+}

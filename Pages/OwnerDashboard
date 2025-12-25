@@ -1,0 +1,214 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
+import { 
+  Wallet,
+  TrendingUp,
+  Bell,
+  ChevronRight,
+  Plus,
+  Car,
+  Clock,
+  CheckCircle2
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import BottomNav from '@/components/common/BottomNav';
+
+export default function OwnerDashboard() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+
+  // Demo stats
+  const stats = {
+    totalEarnings: 45600,
+    pendingPayout: 8400,
+    activeListings: 3,
+    pendingRequests: 2,
+    totalRentals: 28,
+    thisMonth: 12400,
+  };
+
+  const recentActivity = [
+    {
+      id: '1',
+      type: 'request',
+      title: 'New Booking Request',
+      desc: 'Yamaha FZS-FI V3 • Dec 28-30',
+      time: '5 min ago',
+      icon: Bell,
+      color: 'bg-orange-100 text-[#ED6140]',
+    },
+    {
+      id: '2',
+      type: 'completed',
+      title: 'Rental Completed',
+      desc: 'Honda CB Shine • ৳500 earned',
+      time: '2 hours ago',
+      icon: CheckCircle2,
+      color: 'bg-green-100 text-green-600',
+    },
+    {
+      id: '3',
+      type: 'payment',
+      title: 'Payment Received',
+      desc: '৳1,200 from TVS Apache rental',
+      time: 'Yesterday',
+      icon: Wallet,
+      color: 'bg-teal-100 text-[#297B87]',
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gray-50 pb-24">
+      {/* Header */}
+      <div className="bg-gradient-to-br from-[#297B87] to-[#1f5f69] px-4 pt-6 pb-8 text-white">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <p className="text-white/80 text-sm">Welcome back,</p>
+            <h1 className="text-2xl font-bold font-nunito">Rahman Ahmed</h1>
+          </div>
+          <button 
+            onClick={() => navigate(createPageUrl('Requests'))}
+            className="relative w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center"
+          >
+            <Bell className="w-5 h-5 text-white" />
+            {stats.pendingRequests > 0 && (
+              <span className="absolute -top-1 -right-1 w-5 h-5 bg-[#ED6140] rounded-full text-xs font-bold flex items-center justify-center">
+                {stats.pendingRequests}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* Earnings Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-white/10 backdrop-blur-sm rounded-3xl p-6"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <p className="text-white/80 text-sm">{t('total_earnings')}</p>
+              <p className="text-3xl font-bold">৳{stats.totalEarnings.toLocaleString()}</p>
+            </div>
+            <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+              <Wallet className="w-6 h-6 text-white" />
+            </div>
+          </div>
+          <div className="flex items-center gap-2 text-white/80 text-sm">
+            <TrendingUp className="w-4 h-4" />
+            <span>৳{stats.thisMonth.toLocaleString()} this month</span>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Quick Stats */}
+      <div className="px-4 -mt-4">
+        <div className="grid grid-cols-3 gap-3">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="bg-white rounded-2xl p-4 text-center shadow-sm"
+          >
+            <Car className="w-6 h-6 text-[#297B87] mx-auto mb-2" />
+            <p className="text-2xl font-bold text-gray-900">{stats.activeListings}</p>
+            <p className="text-xs text-gray-500">{t('active_listings')}</p>
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="bg-white rounded-2xl p-4 text-center shadow-sm"
+          >
+            <Clock className="w-6 h-6 text-[#ED6140] mx-auto mb-2" />
+            <p className="text-2xl font-bold text-gray-900">{stats.pendingRequests}</p>
+            <p className="text-xs text-gray-500">{t('pending_requests')}</p>
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="bg-white rounded-2xl p-4 text-center shadow-sm"
+          >
+            <CheckCircle2 className="w-6 h-6 text-green-500 mx-auto mb-2" />
+            <p className="text-2xl font-bold text-gray-900">{stats.totalRentals}</p>
+            <p className="text-xs text-gray-500">Total Rentals</p>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="px-4 py-6">
+        <Button
+          onClick={() => navigate(createPageUrl('CreateListing'))}
+          className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl font-semibold"
+        >
+          <Plus className="w-5 h-5 mr-2" />
+          {t('create_listing')}
+        </Button>
+      </div>
+
+      {/* Recent Activity */}
+      <div className="px-4">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-bold text-gray-900">Recent Activity</h2>
+        </div>
+        <div className="space-y-3">
+          {recentActivity.map((activity, index) => {
+            const Icon = activity.icon;
+            return (
+              <motion.button
+                key={activity.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+                onClick={() => {
+                  if (activity.type === 'request') navigate(createPageUrl('Requests'));
+                }}
+                className="w-full bg-white rounded-2xl p-4 flex items-center gap-4 hover:shadow-sm transition-shadow text-left"
+              >
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${activity.color}`}>
+                  <Icon className="w-6 h-6" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-medium text-gray-900">{activity.title}</h3>
+                  <p className="text-sm text-gray-500">{activity.desc}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-gray-400">{activity.time}</p>
+                  <ChevronRight className="w-5 h-5 text-gray-300 ml-auto mt-1" />
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Pending Payout */}
+      <div className="px-4 py-6">
+        <div className="bg-gradient-to-r from-teal-50 to-teal-100/50 rounded-2xl p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-[#297B87] font-medium">{t('pending_payout')}</p>
+              <p className="text-2xl font-bold text-gray-900">৳{stats.pendingPayout.toLocaleString()}</p>
+            </div>
+            <Button
+              onClick={() => navigate(createPageUrl('Earnings'))}
+              variant="outline"
+              className="rounded-xl border-[#297B87] text-[#297B87]"
+            >
+              View Earnings
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <BottomNav />
+    </div>
+  );
+}

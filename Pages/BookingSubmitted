@@ -1,0 +1,111 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/ui/LanguageContext';
+import { motion } from 'framer-motion';
+import { Clock, CheckCircle2, Bell, ChevronRight, MessageSquare } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import SafetyTip from '@/components/common/SafetyTip';
+
+export default function BookingSubmitted() {
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const [status, setStatus] = useState('pending'); // 'pending', 'approved'
+
+  // Demo: Auto-approve after 5 seconds
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setStatus('approved');
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      <div className="flex-1 flex flex-col items-center justify-center px-6">
+        {status === 'pending' ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex flex-col items-center text-center"
+          >
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+              className="w-24 h-24 rounded-3xl bg-orange-50 flex items-center justify-center mb-6"
+            >
+              <Clock className="w-12 h-12 text-[#ED6140]" strokeWidth={1.5} />
+            </motion.div>
+
+            <h1 className="text-2xl font-bold text-gray-900 mb-3 font-nunito">
+              {t('booking_submitted')}
+            </h1>
+            <p className="text-gray-500 max-w-xs leading-relaxed mb-6">
+              {t('waiting_approval')}
+            </p>
+
+            <div className="flex items-center gap-2 px-4 py-2 bg-gray-100 rounded-full">
+              <Bell className="w-4 h-4 text-gray-500" />
+              <span className="text-sm text-gray-600">We'll notify you when approved</span>
+            </div>
+
+            <div className="mt-8 w-full max-w-xs">
+              <SafetyTip />
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex flex-col items-center text-center"
+          >
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 200 }}
+              className="w-24 h-24 rounded-3xl bg-teal-50 flex items-center justify-center mb-6"
+            >
+              <CheckCircle2 className="w-12 h-12 text-[#297B87]" strokeWidth={1.5} />
+            </motion.div>
+
+            <h1 className="text-2xl font-bold text-gray-900 mb-3 font-nunito">
+              {t('booking_approved')}
+            </h1>
+            <p className="text-gray-500 max-w-xs leading-relaxed mb-6">
+              Your booking has been approved. Please proceed to payment or pickup.
+            </p>
+
+            <div className="w-full space-y-3 mt-4">
+              <Button
+                onClick={() => navigate(createPageUrl('Checkout') + '?id=demo')}
+                className="w-full h-14 bg-[#ED6140] hover:bg-[#d55638] text-white rounded-2xl text-base font-semibold"
+              >
+                Proceed to Payment
+                <ChevronRight className="w-5 h-5 ml-2" />
+              </Button>
+
+              <Button
+                onClick={() => navigate(createPageUrl('Messages'))}
+                variant="outline"
+                className="w-full h-14 rounded-2xl text-base font-semibold"
+              >
+                <MessageSquare className="w-5 h-5 mr-2" />
+                Message Owner
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </div>
+
+      <div className="p-6">
+        <Button
+          onClick={() => navigate(createPageUrl('Bookings'))}
+          variant="ghost"
+          className="w-full"
+        >
+          View All Bookings
+        </Button>
+      </div>
+    </div>
+  );
+}
